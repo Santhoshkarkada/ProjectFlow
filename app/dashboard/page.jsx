@@ -27,8 +27,6 @@ export default function Dashboard() {
       console.log(error);
     }
   };
-
-  // ✅ The Delete Function
   const removeProject = async (id) => {
     const confirmed = confirm("Are you sure you want to delete this project?");
 

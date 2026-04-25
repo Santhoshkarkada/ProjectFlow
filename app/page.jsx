@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 text-center">
+    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 text-center ">
       <h1 className="text-5xl font-extrabold text-gray-900 mb-6 tracking-tight">
         Manage Projects <span className="text-blue-600">Like a Pro</span>
       </h1>

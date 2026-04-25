@@ -53,9 +53,9 @@ export default function Register() {
       <div className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-md border border-gray-100">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Create an Account</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <input onChange={(e) => setName(e.target.value)} type="text" placeholder="Full Name" className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <input onChange={(e) => setEmail(e.target.value)} type="text" placeholder="Email" className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <input onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Password" className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input onChange={(e) => setName(e.target.value)} type="text" placeholder="Full Name" className="w-full text-black bg-white border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input onChange={(e) => setEmail(e.target.value)} type="text" placeholder="Email" className="w-full text-black bg-white border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Password" className="w-full text-black bg-white border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <button  className="bg-blue-600 text-white font-bold cursor-pointer px-6 py-3 rounded-lg hover:bg-blue-700 transition">Register</button>
           
           {error && (

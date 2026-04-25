@@ -114,7 +114,7 @@ export default function ProjectDetails({ params }) {
             <input
               type="text"
               placeholder="Add a new task..."
-              className="flex-1 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 border text-black border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={newTask}
               onChange={(e) => setNewTask(e.target.value)}
             />
@@ -177,7 +177,7 @@ export default function ProjectDetails({ params }) {
                 <input 
                   type="email" 
                   placeholder="friend@gmail.com" 
-                  className="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full border text-black border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                 />

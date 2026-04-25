@@ -26,8 +26,8 @@ export default function CreateProject() {
       });
 
       if (res.ok) {
-        router.push("/dashboard"); // Go back to dashboard after success
-        router.refresh(); // Refresh the data
+        router.push("/dashboard"); 
+        router.refresh(); 
       } else {
         throw new Error("Failed to create a project");
       }
@@ -45,7 +45,7 @@ export default function CreateProject() {
           <input
             onChange={(e) => setTitle(e.target.value)}
             value={title}
-            className="border border-gray-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="border border-gray-300 text-black px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             type="text"
             placeholder="Project Title"
           />
@@ -53,7 +53,7 @@ export default function CreateProject() {
           <textarea
             onChange={(e) => setDescription(e.target.value)}
             value={description}
-            className="border border-gray-300 px-4 py-3 rounded-lg h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="border border-gray-300 text-black px-4 py-3 rounded-lg h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Project Description"
           />
 
