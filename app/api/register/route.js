@@ -1,24 +1,23 @@
-import connectDB from "@/lib/db";
+import { connectMongoDB } from "@/lib/mongodb";
 import User from "@/models/User";
-import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 
 export async function POST(req) {
   try {
     const { name, email, password } = await req.json();
     
-    // Connect to DB
-    await connectDB();
-    
-    // Hash the password (security standard: 10 rounds)
+    // Hash the password before saving it to the database!
     const hashedPassword = await bcrypt.hash(password, 10);
+
+    await connectMongoDB();
     
-    // Create the user
-    await User.create({ name, email, password: hashedPassword });
+    // Create the user. Based on our schema, their 'role' will default to "Member"
+    await User.create({ name, email, password: hashedPassword }); 
 
     return NextResponse.json({ message: "User registered." }, { status: 201 });
   } catch (error) {
-    console.log("Error during registration:", error);
+    console.log("Registration error: ", error);
     return NextResponse.json(
       { message: "An error occurred while registering the user." },
       { status: 500 }

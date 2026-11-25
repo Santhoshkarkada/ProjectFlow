@@ -1,56 +1,91 @@
-import connectDB from "@/lib/db";
-import Project from "@/models/Project";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../auth/[...nextauth]/route"; 
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { connectMongoDB } from "@/lib/mongodb";
+import Project from "@/models/Project";
+import { normalizeMember } from "@/lib/projectPermissions";
 
-// ✅ GET: Fetch projects (Your own + Ones you are invited to)
-export async function GET(req) {
+export async function GET() {
   try {
-    await connectDB();
     const session = await getServerSession(authOptions);
-
-    if (!session) {
+    if (!session?.user?.email) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    const userEmail = session.user.email;
+    const email = session.user.email.toLowerCase().trim();
+    await connectMongoDB();
 
-    // Logic: Find projects where I am the Owner OR I am in the Members list
-    const projects = await Project.find({
+    // Auto-migrate any legacy string entries in `members` so other routes don't hit CastError
+    const legacyProjects = await Project.collection
+      .find({ members: { $type: "string" } })
+      .toArray();
+
+    for (const proj of legacyProjects) {
+      const migratedMembers = (proj.members || [])
+        .map(normalizeMember)
+        .filter(Boolean);
+
+      await Project.collection.updateOne(
+        { _id: proj._id },
+        { $set: { members: migratedMembers } }
+      );
+    }
+
+    const rawProjects = await Project.find({
       $or: [
-        { owner: userEmail },
-        { members: userEmail }
-      ]
-    }).sort({ createdAt: -1 });
+        { owner: email },
+        { "members.email": email },
+      ],
+    })
+      .sort({ createdAt: -1 })
+      .lean();
 
-    return NextResponse.json(projects);
+    const projects = rawProjects.map((proj) => ({
+      ...proj,
+      members: (proj.members || []).map(normalizeMember).filter(Boolean),
+    }));
+
+    return NextResponse.json(projects, { status: 200 });
   } catch (error) {
+    console.error("Error fetching projects:", error);
     return NextResponse.json({ message: "Error fetching projects" }, { status: 500 });
   }
 }
 
-// ✅ POST: Create a new project (THIS WAS MISSING)
-export async function POST(req) {
+export async function POST(request) {
   try {
-    const { title, description } = await req.json();
-    await connectDB();
     const session = await getServerSession(authOptions);
-
-    if (!session) {
+    if (!session?.user?.email) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    // Create the project linked to the user's email
-    await Project.create({
-      title,
-      description,
-      owner: session.user.email,
-      members: [] // Start with no team members
+    const { title, description, steps } = await request.json();
+
+    if (!title?.trim() || !description?.trim()) {
+      return NextResponse.json(
+        { message: "Title and description are required" },
+        { status: 400 }
+      );
+    }
+
+    const cleanSteps =
+      Array.isArray(steps) && steps.length > 0
+        ? steps.map((s) => String(s).trim()).filter(Boolean)
+        : ["To Do", "In Progress", "Done"];
+
+    await connectMongoDB();
+
+    const project = await Project.create({
+      title: title.trim(),
+      description: description.trim(),
+      owner: session.user.email.toLowerCase().trim(),
+      steps: cleanSteps,
+      members: [],
     });
 
-    return NextResponse.json({ message: "Project Created" }, { status: 201 });
+    return NextResponse.json(project, { status: 201 });
   } catch (error) {
+    console.error("Error creating project:", error);
     return NextResponse.json({ message: "Error creating project" }, { status: 500 });
   }
 }
