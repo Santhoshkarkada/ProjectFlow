@@ -55,7 +55,7 @@ function isCompletedStage(stageName) {
 }
 
 export default function NotificationsAndDeadlinesPage() {
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const currentUserEmail = (session?.user?.email || "").toLowerCase().trim();
 
   const [notifications, setNotifications] = useState([]);
@@ -66,6 +66,8 @@ export default function NotificationsAndDeadlinesPage() {
   const [markingAll, setMarkingAll] = useState(false);
 
   const loadData = useCallback(async () => {
+    if (sessionStatus === "loading") return;
+
     setLoading(true);
     setError("");
     try {
@@ -76,16 +78,33 @@ export default function NotificationsAndDeadlinesPage() {
 
       const notifData = await notifRes.json();
       if (notifRes.ok) {
-        setNotifications(notifData.notifications || []);
+        const list = Array.isArray(notifData)
+          ? notifData
+          : notifData.notifications || notifData.data || [];
+        setNotifications(
+          list.map((n, i) => ({
+            ...n,
+            _id: n._id || n.id || `notif-${i}`,
+            read: Boolean(n.read ?? n.isRead ?? false),
+          }))
+        );
+      } else {
+        setError(notifData.message || "Failed to load notifications");
       }
 
       if (membersRes.ok) {
         const membersData = await membersRes.json();
-        const people = membersData.people || [];
+        const people = Array.isArray(membersData)
+          ? membersData
+          : membersData.people || membersData.members || membersData.users || [];
         const me = people.find(
           (p) => (p.email || "").toLowerCase().trim() === currentUserEmail
         );
-        const myActive = Array.isArray(me?.activeTasks) ? me.activeTasks : [];
+        const myActive = Array.isArray(me?.activeTasks)
+          ? me.activeTasks
+          : Array.isArray(me?.tasks)
+          ? me.tasks
+          : [];
         setTasks(myActive.filter((t) => !isCompletedStage(t.status)));
       }
     } catch {
@@ -93,7 +112,7 @@ export default function NotificationsAndDeadlinesPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentUserEmail]);
+  }, [currentUserEmail, sessionStatus]);
 
   useEffect(() => {
     loadData();
@@ -124,25 +143,30 @@ export default function NotificationsAndDeadlinesPage() {
   }, [tasks]);
 
   async function handleMarkRead(notificationId) {
+    setError("");
     try {
       const res = await fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ notificationId }),
       });
-      if (res.ok) {
-        setNotifications((prev) =>
-          prev.map((n) =>
-            n._id === notificationId ? { ...n, read: true } : n
-          )
-        );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || "Failed to mark notification as read");
+        return;
       }
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n._id === notificationId ? { ...n, read: true } : n
+        )
+      );
     } catch {
-      // ignore
+      setError("Failed to mark notification as read");
     }
   }
 
   async function handleMarkAllRead() {
+    setError("");
     setMarkingAll(true);
     try {
       const res = await fetch("/api/notifications", {
@@ -150,20 +174,52 @@ export default function NotificationsAndDeadlinesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ markAllRead: true }),
       });
-      if (res.ok) {
-        setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || "Failed to mark all notifications as read");
+        return;
       }
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    } catch {
+      setError("Failed to mark all notifications as read");
     } finally {
       setMarkingAll(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800/90 bg-slate-900/80 px-6 py-4 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="text-lg font-bold tracking-tight text-white">
+    <div
+      style={{ width: "100%", maxWidth: "none", minHeight: "100vh" }}
+      className="app-full-shell bg-slate-950 text-slate-100"
+    >
+      <header
+        style={{ width: "100%", maxWidth: "none" }}
+        className="app-full-shell border-b border-slate-800/90 bg-slate-900/80 backdrop-blur"
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "none",
+            padding: "16px 24px",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "16px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "24px",
+            }}
+          >
+            <Link
+              href="/dashboard"
+              className="text-lg font-bold tracking-tight text-white"
+            >
               ProjectFlow
             </Link>
             <Link
@@ -189,13 +245,27 @@ export default function NotificationsAndDeadlinesPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <main
+        style={{
+          width: "100%",
+          maxWidth: "none",
+          padding: "24px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "16px",
+          }}
+        >
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white">
               Tasks, Time Limits & Alerts
             </h1>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-400">
               {tasks.length} active task{tasks.length === 1 ? "" : "s"} assigned
               to you • {unreadCount} unread alert
               {unreadCount === 1 ? "" : "s"}
@@ -211,34 +281,81 @@ export default function NotificationsAndDeadlinesPage() {
           </button>
         </div>
 
-        {/* Summary Strip */}
-        <div className="mt-6 grid grid-cols-2 gap-3.5 text-xs sm:grid-cols-4">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 px-4 py-3">
-            <span className="text-slate-400">My Active Tasks</span>
-            <p className="mt-1 text-lg font-bold text-white">{tasks.length}</p>
+        {/* Full-Width Summary Strip */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "16px",
+            marginTop: "24px",
+            marginBottom: "24px",
+            width: "100%",
+          }}
+        >
+          <div
+            style={{
+              flex: "1 1 200px",
+              border: "1px solid #1e293b",
+              background: "rgba(15, 23, 42, 0.85)",
+              borderRadius: "16px",
+              padding: "16px 20px",
+            }}
+          >
+            <span className="text-xs text-slate-400">My Active Tasks</span>
+            <p className="mt-1 text-2xl font-bold text-white">{tasks.length}</p>
           </div>
-          <div className="mt-2 rounded-2xl border border-rose-500/25 bg-rose-500/5 px-4 py-3">
-            <span className="text-rose-300/85">Overdue</span>
-            <p className="mt-1 text-lg font-bold text-rose-300">
+
+          <div
+            style={{
+              flex: "1 1 200px",
+              border: "1px solid rgba(244, 63, 94, 0.25)",
+              background: "rgba(244, 63, 94, 0.06)",
+              borderRadius: "16px",
+              padding: "16px 20px",
+            }}
+          >
+            <span className="text-xs text-rose-300/85">Overdue</span>
+            <p className="mt-1 text-2xl font-bold text-rose-300">
               {deadlineSummary.overdue}
             </p>
           </div>
-          <div className="mt-2 rounded-2xl border border-amber-500/25 bg-amber-500/5 px-4 py-3">
-            <span className="text-amber-300/85">Due Soon (48h)</span>
-            <p className="mt-1 text-lg font-bold text-amber-300">
+
+          <div
+            style={{
+              flex: "1 1 200px",
+              border: "1px solid rgba(245, 158, 11, 0.25)",
+              background: "rgba(245, 158, 11, 0.06)",
+              borderRadius: "16px",
+              padding: "16px 20px",
+            }}
+          >
+            <span className="text-xs text-amber-300/85">Due Soon (48h)</span>
+            <p className="mt-1 text-2xl font-bold text-amber-300">
               {deadlineSummary.dueSoon}
             </p>
           </div>
-          <div className="mt-2 mb-2 rounded-2xl border border-indigo-500/25 bg-indigo-500/5 px-4 py-3">
-            <span className="text-indigo-300/85">Unread Alerts</span>
-            <p className="mt-1  text-lg font-bold text-indigo-300">
+
+          <div
+            style={{
+              flex: "1 1 200px",
+              border: "1px solid rgba(99, 102, 241, 0.25)",
+              background: "rgba(99, 102, 241, 0.06)",
+              borderRadius: "16px",
+              padding: "16px 20px",
+            }}
+          >
+            <span className="text-xs text-indigo-300/85">Unread Alerts</span>
+            <p className="mt-1 text-2xl font-bold text-indigo-300">
               {unreadCount}
             </p>
           </div>
         </div>
 
         {error && (
-          <p className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+          <p
+            style={{ marginBottom: "20px" }}
+            className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300"
+          >
             {error}
           </p>
         )}
@@ -248,10 +365,35 @@ export default function NotificationsAndDeadlinesPage() {
             Loading deadlines and notifications...
           </p>
         ) : (
-          <div className="mt-7 space-y-6">
-            {/* My Assigned Tasks & Deadlines */}
-            <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6">
-              <div className="mb-4 flex items-center justify-between gap-3">
+          /* Side-by-Side on Wide Screens, Stacked on Narrow Screens */
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "24px",
+              alignItems: "flex-start",
+              width: "100%",
+            }}
+          >
+            <section
+              style={{
+                flex: "1 1 500px",
+                minWidth: 0,
+                border: "1px solid #1e293b",
+                background: "rgba(15, 23, 42, 0.8)",
+                borderRadius: "16px",
+                padding: "20px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  marginBottom: "16px",
+                }}
+              >
                 <div>
                   <h2 className="text-base font-semibold text-white">
                     My Assigned Tasks & Deadlines
@@ -270,13 +412,20 @@ export default function NotificationsAndDeadlinesPage() {
                   No active tasks assigned to you right now.
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "14px",
+                  }}
+                >
                   {tasks.map((task) => {
                     const cd = formatCountdown(task.deadline);
                     return (
                       <div
                         key={task.taskId || `${task.projectId}-${task.title}`}
-                        className="rounded-xl border border-slate-800/90 bg-slate-950/90 p-4 text-xs transition hover:border-slate-700"
+                        style={{ padding: "16px", borderRadius: "12px" }}
+                        className="border border-slate-800/90 bg-slate-950/90 text-xs transition hover:border-slate-700"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
@@ -336,9 +485,26 @@ export default function NotificationsAndDeadlinesPage() {
               )}
             </section>
 
-            {/* Alerts & Notifications */}
-            <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <section
+              style={{
+                flex: "1 1 500px",
+                minWidth: 0,
+                border: "1px solid #1e293b",
+                background: "rgba(15, 23, 42, 0.8)",
+                borderRadius: "16px",
+                padding: "20px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  marginBottom: "16px",
+                }}
+              >
                 <div>
                   <h2 className="text-base font-semibold text-white">
                     Alerts & Notifications
@@ -389,11 +555,18 @@ export default function NotificationsAndDeadlinesPage() {
                   No {alertFilter === "unread" ? "unread " : ""}alerts right now.
                 </div>
               ) : (
-                <div className="space-y-2.5">
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "14px",
+                  }}
+                >
                   {visibleNotifications.map((item) => (
                     <div
                       key={item._id}
-                      className={`rounded-xl border p-3.5 text-xs transition ${
+                      style={{ padding: "16px", borderRadius: "12px" }}
+                      className={`border text-xs transition ${
                         item.read
                           ? "border-slate-800/90 bg-slate-950/85 text-slate-300 hover:border-slate-700"
                           : "border-indigo-500/40 bg-indigo-500/10 text-white"

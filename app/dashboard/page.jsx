@@ -5,174 +5,125 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import NotificationPanel from "@/components/NotificationPanel";
 
-function formatCountdown(deadline) {
-  if (!deadline) return null;
-  const target = new Date(deadline).getTime();
-  if (Number.isNaN(target)) return null;
-
-  const diffMs = target - Date.now();
-  const absMs = Math.abs(diffMs);
-  const totalHours = Math.floor(absMs / (1000 * 60 * 60));
-  const days = Math.floor(totalHours / 24);
-  const hours = totalHours % 24;
-
-  const label = days > 0 ? `${days}d ${hours}h` : `${Math.max(1, hours)}h`;
-  return {
-    text: diffMs < 0 ? `Overdue by ${label}` : `Due in ${label}`,
-    isOverdue: diffMs < 0,
-    isSoon: diffMs >= 0 && diffMs <= 48 * 60 * 60 * 1000,
-  };
-}
-
-function formatExactDeadline(deadline) {
-  if (!deadline) return "No deadline set";
-  const d = new Date(deadline);
-  if (Number.isNaN(d.getTime())) return "No deadline set";
-  return d.toLocaleString([], {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function getPriorityPill(priority) {
-  switch (priority) {
-    case "High":
-      return "border-rose-500/30 bg-rose-500/10 text-rose-300";
-    case "Low":
-      return "border-emerald-500/30 bg-emerald-500/10 text-emerald-300";
-    default:
-      return "border-amber-500/30 bg-amber-500/10 text-amber-300";
-  }
-}
-
 function isCompletedStage(stageName) {
   return /^(done|completed|complete|closed|finished)$/i.test(
     String(stageName || "").trim()
   );
 }
 
-export default function NotificationsAndDeadlinesPage() {
-  const { data: session } = useSession();
+export default function DashboardOverviewPage() {
+  const { data: session, status: sessionStatus } = useSession();
   const currentUserEmail = (session?.user?.email || "").toLowerCase().trim();
 
+  const [projects, setProjects] = useState([]);
   const [notifications, setNotifications] = useState([]);
-  const [tasks, setTasks] = useState([]);
+  const [myTasks, setMyTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [alertFilter, setAlertFilter] = useState("all");
-  const [markingAll, setMarkingAll] = useState(false);
 
-  const loadData = useCallback(async () => {
+  const loadDashboardData = useCallback(async () => {
+    if (sessionStatus === "loading") return;
+
     setLoading(true);
     setError("");
     try {
-      const [notifRes, membersRes] = await Promise.all([
+      const [projectsRes, notifRes, membersRes] = await Promise.all([
+        fetch("/api/projects", { cache: "no-store" }),
         fetch("/api/notifications", { cache: "no-store" }),
         fetch("/api/members", { cache: "no-store" }),
       ]);
 
-      const notifData = await notifRes.json();
+      if (projectsRes.ok) {
+        const projData = await projectsRes.json();
+        const list = Array.isArray(projData)
+          ? projData
+          : projData.projects || projData.data || [];
+        setProjects(list);
+      }
+
       if (notifRes.ok) {
-        setNotifications(notifData.notifications || []);
+        const notifData = await notifRes.json();
+        const list = Array.isArray(notifData)
+          ? notifData
+          : notifData.notifications || notifData.data || [];
+        setNotifications(
+          list.map((n, i) => ({
+            ...n,
+            _id: n._id || n.id || `notif-${i}`,
+            read: Boolean(n.read ?? n.isRead ?? false),
+          }))
+        );
       }
 
       if (membersRes.ok) {
         const membersData = await membersRes.json();
-        const people = membersData.people || [];
+        const people = Array.isArray(membersData)
+          ? membersData
+          : membersData.people || membersData.members || membersData.users || [];
         const me = people.find(
           (p) => (p.email || "").toLowerCase().trim() === currentUserEmail
         );
-        const myActive = Array.isArray(me?.activeTasks) ? me.activeTasks : [];
-        setTasks(myActive.filter((t) => !isCompletedStage(t.status)));
+        const activeList = Array.isArray(me?.activeTasks)
+          ? me.activeTasks
+          : Array.isArray(me?.tasks)
+          ? me.tasks
+          : [];
+        setMyTasks(activeList.filter((t) => !isCompletedStage(t.status)));
       }
     } catch {
-      setError("Failed to load tasks and notifications");
+      setError("Failed to load dashboard overview");
     } finally {
       setLoading(false);
     }
-  }, [currentUserEmail]);
+  }, [currentUserEmail, sessionStatus]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadDashboardData();
+  }, [loadDashboardData]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.read).length,
     [notifications]
   );
 
-  const visibleNotifications = useMemo(() => {
-    if (alertFilter === "unread") {
-      return notifications.filter((n) => !n.read);
-    }
-    return notifications;
-  }, [notifications, alertFilter]);
-
-  const deadlineSummary = useMemo(() => {
-    let overdue = 0;
-    let dueSoon = 0;
-    for (const t of tasks) {
-      const cd = formatCountdown(t.deadline);
-      if (!cd) continue;
-      if (cd.isOverdue) overdue += 1;
-      else if (cd.isSoon) dueSoon += 1;
-    }
-    return { overdue, dueSoon };
-  }, [tasks]);
-
-  async function handleMarkRead(notificationId) {
-    setError("");
-    try {
-      const res = await fetch("/api/notifications", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ notificationId }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.message || "Failed to mark notification as read");
-        return;
-      }
-      setNotifications((prev) =>
-        prev.map((n) =>
-          n._id === notificationId ? { ...n, read: true } : n
-        )
-      );
-    } catch {
-      setError("Failed to mark notification as read");
-    }
-  }
-
-  async function handleMarkAllRead() {
-    setError("");
-    setMarkingAll(true);
-    try {
-      const res = await fetch("/api/notifications", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ markAllRead: true }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.message || "Failed to mark all notifications as read");
-        return;
-      }
-      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    } catch {
-      setError("Failed to mark all notifications as read");
-    } finally {
-      setMarkingAll(false);
-    }
-  }
+  const overdueCount = useMemo(() => {
+    const now = Date.now();
+    return myTasks.filter((t) => {
+      if (!t?.deadline) return false;
+      const ts = new Date(t.deadline).getTime();
+      return !Number.isNaN(ts) && ts < now;
+    }).length;
+  }, [myTasks]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800/90 bg-slate-900/80 px-6 py-4 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
+    <div
+      style={{ width: "100%", maxWidth: "none", minHeight: "100vh" }}
+      className="app-full-shell dashboard-page bg-slate-950 text-slate-100"
+    >
+      <header
+        style={{ width: "100%", maxWidth: "none" }}
+        className="app-full-shell border-b border-slate-800/90 bg-slate-900/80 backdrop-blur"
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "none",
+            padding: "16px clamp(16px, 2.5vw, 40px)",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "16px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "24px",
+            }}
+          >
             <Link
               href="/dashboard"
               className="text-lg font-bold tracking-tight text-white"
@@ -197,147 +148,233 @@ export default function NotificationsAndDeadlinesPage() {
             >
               Audit Log
             </Link>
+            <Link
+              href="/dashboard/notifications"
+              className="text-sm text-slate-300 transition hover:text-white"
+            >
+              Deadlines & Alerts
+            </Link>
           </div>
           <NotificationPanel />
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <main
+        style={{
+          width: "100%",
+          maxWidth: "none",
+          padding: "clamp(16px, 2.5vw, 40px)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "16px",
+          }}
+        >
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white">
-              Tasks, Time Limits & Alerts
+              Workspace Overview
             </h1>
             <p className="mt-1 text-xs text-slate-400">
-              {tasks.length} active task{tasks.length === 1 ? "" : "s"} assigned
-              to you • {unreadCount} unread alert
-              {unreadCount === 1 ? "" : "s"}
+              {projects.length} project{projects.length === 1 ? "" : "s"} •{" "}
+              {myTasks.length} active task{myTasks.length === 1 ? "" : "s"} •{" "}
+              {unreadCount} unread alert{unreadCount === 1 ? "" : "s"}
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={loadData}
-            className="rounded-xl border border-slate-700/90 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
-          >
-            Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={loadDashboardData}
+              className="rounded-xl border border-slate-700/90 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+            >
+              Refresh
+            </button>
+            <Link
+              href="/dashboard/projects"
+              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+            >
+              All Projects →
+            </Link>
+          </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3.5 text-xs sm:grid-cols-4">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 px-4 py-3">
-            <span className="text-slate-400">My Active Tasks</span>
-            <p className="mt-1 text-lg font-bold text-white">{tasks.length}</p>
-          </div>
-          <div className="rounded-2xl border border-rose-500/25 bg-rose-500/5 px-4 py-3">
-            <span className="text-rose-300/85">Overdue</span>
-            <p className="mt-1 text-lg font-bold text-rose-300">
-              {deadlineSummary.overdue}
+        {/* Full-Width Responsive KPI Row */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: "16px",
+            marginTop: "24px",
+            marginBottom: "24px",
+            width: "100%",
+          }}
+        >
+          <div
+            style={{
+              border: "1px solid #1e293b",
+              background: "rgba(15, 23, 42, 0.85)",
+              borderRadius: "16px",
+              padding: "18px 22px",
+            }}
+          >
+            <span className="text-xs text-slate-400">Total Projects</span>
+            <p className="mt-1 text-2xl font-bold text-white">
+              {projects.length}
             </p>
           </div>
-          <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 px-4 py-3">
-            <span className="text-amber-300/85">Due Soon (48h)</span>
-            <p className="mt-1 text-lg font-bold text-amber-300">
-              {deadlineSummary.dueSoon}
+
+          <div
+            style={{
+              border: "1px solid rgba(99, 102, 241, 0.25)",
+              background: "rgba(99, 102, 241, 0.06)",
+              borderRadius: "16px",
+              padding: "18px 22px",
+            }}
+          >
+            <span className="text-xs text-indigo-300/85">My Active Tasks</span>
+            <p className="mt-1 text-2xl font-bold text-indigo-300">
+              {myTasks.length}
             </p>
           </div>
-          <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 px-4 py-3">
-            <span className="text-indigo-300/85">Unread Alerts</span>
-            <p className="mt-1 text-lg font-bold text-indigo-300">
+
+          <div
+            style={{
+              border: "1px solid rgba(244, 63, 94, 0.25)",
+              background: "rgba(244, 63, 94, 0.06)",
+              borderRadius: "16px",
+              padding: "18px 22px",
+            }}
+          >
+            <span className="text-xs text-rose-300/85">Overdue Tasks</span>
+            <p className="mt-1 text-2xl font-bold text-rose-300">
+              {overdueCount}
+            </p>
+          </div>
+
+          <div
+            style={{
+              border: "1px solid rgba(245, 158, 11, 0.25)",
+              background: "rgba(245, 158, 11, 0.06)",
+              borderRadius: "16px",
+              padding: "18px 22px",
+            }}
+          >
+            <span className="text-xs text-amber-300/85">Unread Alerts</span>
+            <p className="mt-1 text-2xl font-bold text-amber-300">
               {unreadCount}
             </p>
           </div>
         </div>
 
         {error && (
-          <p className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+          <p
+            style={{ marginBottom: "20px" }}
+            className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300"
+          >
             {error}
           </p>
         )}
 
         {loading ? (
           <p className="mt-8 text-sm text-slate-400">
-            Loading deadlines and notifications...
+            Loading workspace data...
           </p>
         ) : (
-          <div className="mt-7 space-y-6">
-            <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6">
-              <div className="mb-4 flex items-center justify-between gap-3">
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(min(100%, 480px), 1fr))",
+              gap: "24px",
+              alignItems: "start",
+              width: "100%",
+            }}
+          >
+            {/* Projects Panel */}
+            <section
+              style={{
+                border: "1px solid #1e293b",
+                background: "rgba(15, 23, 42, 0.8)",
+                borderRadius: "16px",
+                padding: "20px",
+                width: "100%",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  marginBottom: "16px",
+                }}
+              >
                 <div>
                   <h2 className="text-base font-semibold text-white">
-                    My Assigned Tasks & Deadlines
+                    Active Projects
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Time remaining and target deadlines across your projects
+                    Jump straight into any project board
                   </p>
                 </div>
-                <span className="rounded-full border border-slate-700 bg-slate-800/90 px-3 py-1 text-xs font-semibold text-slate-200">
-                  {tasks.length}
-                </span>
+                <Link
+                  href="/dashboard/projects"
+                  className="text-xs font-medium text-indigo-300 hover:text-indigo-200 hover:underline"
+                >
+                  Manage all →
+                </Link>
               </div>
 
-              {tasks.length === 0 ? (
+              {projects.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
-                  No active tasks assigned to you right now.
+                  No projects found yet.
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {tasks.map((task) => {
-                    const cd = formatCountdown(task.deadline);
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(auto-fill, minmax(260px, 1fr))",
+                    gap: "14px",
+                    width: "100%",
+                  }}
+                >
+                  {projects.map((project, idx) => {
+                    const pid = project._id || project.id || `proj-${idx}`;
                     return (
                       <div
-                        key={task.taskId || `${task.projectId}-${task.title}`}
-                        className="rounded-xl border border-slate-800/90 bg-slate-950/90 p-4 text-xs transition hover:border-slate-700"
+                        key={pid}
+                        style={{ padding: "16px", borderRadius: "12px" }}
+                        className="flex flex-col justify-between border border-slate-800/90 bg-slate-950/90 text-xs transition hover:border-slate-700"
                       >
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <h3 className="text-sm font-semibold text-white">
-                                {task.title}
-                              </h3>
-                              <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300">
-                                {task.projectTitle}
-                              </span>
-                              <span className="rounded-md border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-300">
-                                {task.status}
-                              </span>
-                              <span
-                                className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${getPriorityPill(
-                                  task.priority
-                                )}`}
-                              >
-                                {task.priority || "Medium"}
-                              </span>
-                            </div>
-                          </div>
-
-                          {cd && (
-                            <span
-                              className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold ${
-                                cd.isOverdue
-                                  ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
-                                  : cd.isSoon
-                                  ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                                  : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                              }`}
-                            >
-                              {cd.text}
-                            </span>
+                        <div>
+                          <h3 className="text-sm font-semibold text-white">
+                            {project.title || project.name || "Untitled Project"}
+                          </h3>
+                          {project.description && (
+                            <p className="mt-1 line-clamp-2 text-[11px] text-slate-400">
+                              {project.description}
+                            </p>
                           )}
                         </div>
 
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2.5 text-[11px]">
-                          <span className="text-slate-400">
-                            Deadline:{" "}
-                            <strong className="font-medium text-slate-200">
-                              {formatExactDeadline(task.deadline)}
-                            </strong>
-                          </span>
+                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
                           <Link
-                            href={`/dashboard/projects/${task.projectId}`}
-                            className="font-medium text-indigo-300 transition hover:text-indigo-200 hover:underline"
+                            href={`/dashboard/projects/${pid}`}
+                            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-indigo-500"
                           >
-                            Open Board →
+                            Open Board
+                          </Link>
+                          <Link
+                            href="/dashboard/members"
+                            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-[11px] font-medium text-slate-300 transition hover:text-white"
+                          >
+                            Members
                           </Link>
                         </div>
                       </div>
@@ -347,115 +384,100 @@ export default function NotificationsAndDeadlinesPage() {
               )}
             </section>
 
-            <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            {/* Quick Deadlines & Alerts Panel */}
+            <section
+              style={{
+                border: "1px solid #1e293b",
+                background: "rgba(15, 23, 42, 0.8)",
+                borderRadius: "16px",
+                padding: "20px",
+                width: "100%",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  marginBottom: "16px",
+                }}
+              >
                 <div>
                   <h2 className="text-base font-semibold text-white">
-                    Alerts & Notifications
+                    Recent Deadlines & Alerts
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Assignments, deadline reminders, and updates
+                    Latest updates and active task assignments
                   </p>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setAlertFilter("all")}
-                    className={`rounded-xl border px-3 py-1.5 font-medium transition ${
-                      alertFilter === "all"
-                        ? "border-indigo-500 bg-indigo-600 text-white"
-                        : "border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
-                    }`}
-                  >
-                    All ({notifications.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAlertFilter("unread")}
-                    className={`rounded-xl border px-3 py-1.5 font-medium transition ${
-                      alertFilter === "unread"
-                        ? "border-indigo-500 bg-indigo-600 text-white"
-                        : "border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
-                    }`}
-                  >
-                    Unread ({unreadCount})
-                  </button>
-                  {unreadCount > 0 && (
-                    <button
-                      type="button"
-                      disabled={markingAll}
-                      onClick={handleMarkAllRead}
-                      className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-medium text-indigo-300 transition hover:text-white disabled:opacity-50"
-                    >
-                      Mark all read
-                    </button>
-                  )}
-                </div>
+                <Link
+                  href="/dashboard/notifications"
+                  className="text-xs font-medium text-indigo-300 hover:text-indigo-200 hover:underline"
+                >
+                  Full view →
+                </Link>
               </div>
 
-              {visibleNotifications.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
-                  No {alertFilter === "unread" ? "unread " : ""}alerts right now.
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {visibleNotifications.map((item) => (
-                    <div
-                      key={item._id}
-                      className={`rounded-xl border p-3.5 text-xs transition ${
-                        item.read
-                          ? "border-slate-800/90 bg-slate-950/85 text-slate-300 hover:border-slate-700"
-                          : "border-indigo-500/40 bg-indigo-500/10 text-white"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm font-medium leading-snug text-white">
-                          {item.message}
-                        </p>
-                        {!item.read && (
-                          <button
-                            type="button"
-                            onClick={() => handleMarkRead(item._id)}
-                            className="shrink-0 rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-1 text-[11px] font-medium text-indigo-200 transition hover:bg-indigo-600 hover:text-white"
-                          >
-                            Mark read
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-                        <div className="flex items-center gap-2">
-                          {item.projectTitle && (
-                            <span className="rounded-md bg-slate-900 px-2 py-0.5 font-medium text-indigo-300">
-                              {item.projectTitle}
-                            </span>
-                          )}
-                          <span>
-                            {item.createdAt
-                              ? new Date(item.createdAt).toLocaleString([], {
-                                  day: "numeric",
-                                  month: "short",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                              : ""}
-                          </span>
-                        </div>
-
-                        {item.projectId && (
-                          <Link
-                            href={`/dashboard/projects/${item.projectId}`}
-                            className="font-medium text-indigo-300 transition hover:text-indigo-200 hover:underline"
-                          >
-                            View project →
-                          </Link>
-                        )}
-                      </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "12px",
+                }}
+              >
+                {myTasks.slice(0, 3).map((task, idx) => (
+                  <div
+                    key={task.taskId || `task-${idx}`}
+                    style={{ padding: "14px", borderRadius: "12px" }}
+                    className="flex flex-wrap items-center justify-between gap-2 border border-slate-800/90 bg-slate-950/90 text-xs"
+                  >
+                    <div>
+                      <p className="font-semibold text-white">{task.title}</p>
+                      <span className="text-[11px] text-slate-400">
+                        {task.projectTitle} • {task.status}
+                      </span>
                     </div>
-                  ))}
-                </div>
-              )}
+                    {task.projectId && (
+                      <Link
+                        href={`/dashboard/projects/${task.projectId}`}
+                        className="text-[11px] font-medium text-indigo-300 hover:underline"
+                      >
+                        Open Board →
+                      </Link>
+                    )}
+                  </div>
+                ))}
+
+                {notifications.slice(0, 4).map((item) => (
+                  <div
+                    key={item._id}
+                    style={{ padding: "14px", borderRadius: "12px" }}
+                    className="border border-slate-800/90 bg-slate-950/85 text-xs"
+                  >
+                    <p className="font-medium text-white">{item.message}</p>
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                      <span>{item.projectTitle || "Workspace"}</span>
+                      <span>
+                        {item.createdAt
+                          ? new Date(item.createdAt).toLocaleString([], {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : ""}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+
+                {myTasks.length === 0 && notifications.length === 0 && (
+                  <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
+                    No active tasks or alerts right now.
+                  </div>
+                )}
+              </div>
             </section>
           </div>
         )}
