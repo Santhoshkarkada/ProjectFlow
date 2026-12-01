@@ -11,45 +11,75 @@ export const authOptions = {
       credentials: {},
 
       async authorize(credentials) {
-        const { email, password } = credentials;
+        const email = String(credentials?.email || "")
+          .toLowerCase()
+          .trim();
+        const password = String(credentials?.password || "");
+
+        if (!email || !password) {
+          return null;
+        }
 
         try {
           await connectMongoDB();
-          const user = await User.findOne({ email });
+          const user = await User.findOne({ email }).lean();
 
-          if (!user) {
-            return null; // Reject if user doesn't exist
+          if (!user || !user.password) {
+            return null;
           }
-
-          // Compare the plain text password from the form to the hashed password in MongoDB
           const passwordsMatch = await bcrypt.compare(password, user.password);
 
           if (!passwordsMatch) {
-            return null; // Reject if passwords don't match
+            return null;
           }
 
-          // If successful, return the user object to store it in the session
-          return user; 
+          // Only block if emailVerified is explicitly set to false
+          if (user.emailVerified === false) {
+            throw new Error("Please verify your email address before signing in.");
+          }
+
+          return {
+            id: String(user._id),
+            name: user.name || email.split("@")[0],
+            email: String(user.email || email).toLowerCase().trim(),
+            role: user.role || "MEMBER",
+          };
+
+          return {
+            id: String(user._id),
+            name: user.name || email.split("@")[0],
+            email: String(user.email || email).toLowerCase().trim(),
+            role: user.role || "MEMBER",
+          };
         } catch (error) {
-          console.log("Error: ", error);
+          console.error("NextAuth authorize error:", error);
+          return null;
         }
       },
     }),
   ],
   callbacks: {
-    // 1. Attach the database ID and Role to the JWT token
     async jwt({ token, user }) {
       if (user) {
-        token.id = user._id;
-        token.role = user.role;
+        token.id = user.id || (user._id ? String(user._id) : token.id);
+        if (user.email) {
+          token.email = String(user.email).toLowerCase().trim();
+        }
+        if (user.role) {
+          token.role = user.role;
+        }
       }
       return token;
     },
-    // 2. Pass that token data into the active session so the frontend can use it
     async session({ session, token }) {
-      if (token) {
+      if (session?.user && token) {
         session.user.id = token.id;
-        session.user.role = token.role;
+        if (token.email) {
+          session.user.email = String(token.email).toLowerCase().trim();
+        }
+        if (token.role) {
+          session.user.role = token.role;
+        }
       }
       return session;
     },
@@ -59,7 +89,7 @@ export const authOptions = {
   },
   secret: process.env.NEXTAUTH_SECRET,
   pages: {
-    signIn: "/auth/login", // Redirect users here if they are unauthenticated
+    signIn: "/auth/login",
   },
 };
 

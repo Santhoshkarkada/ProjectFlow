@@ -3,67 +3,104 @@ import mongoose from "mongoose";
 const AuditLogSchema = new mongoose.Schema(
   {
     projectId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Project",
-      required: true,
+      type: mongoose.Schema.Types.Mixed,
       index: true,
+      default: null,
     },
     projectTitle: {
       type: String,
-      required: true,
-    },
-    actorEmail: {
-      type: String,
-      required: true,
-      index: true,
-    },
-    actorRole: {
-      type: String,
-      required: true,
-    },
-    action: {
-      type: String,
-      required: true,
-      index: true,
-    },
-    targetEmail: {
-      type: String,
-      default: "",
+      default: "Project",
+      trim: true,
     },
     taskId: {
-      type: String,
-      default: "",
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
     },
     taskTitle: {
       type: String,
       default: "",
+      trim: true,
     },
-    details: {
+    action: {
       type: String,
       required: true,
+      trim: true,
     },
-    metadata: {
-      type: mongoose.Schema.Types.Mixed,
-      default: {},
+    detail: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    message: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    previousAssigneeEmail: {
+      type: String,
+      default: "",
+      lowercase: true,
+      trim: true,
+    },
+    newAssigneeEmail: {
+      type: String,
+      default: "",
+      lowercase: true,
+      trim: true,
+    },
+    assigneeEmail: {
+      type: String,
+      default: "",
+      lowercase: true,
+      trim: true,
+    },
+    previousStatus: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    newStatus: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    previousPriority: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    newPriority: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    targetEmail: {
+      type: String,
+      default: "",
+      lowercase: true,
+      trim: true,
+    },
+    role: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    actorEmail: {
+      type: String,
+      default: "",
+      lowercase: true,
+      trim: true,
     },
   },
   {
     timestamps: true,
+    strict: false,
   }
 );
 
-function blockMutation() {
-  throw new Error("Audit logs are immutable and cannot be modified or deleted.");
+if (process.env.NODE_ENV !== "production" && mongoose.models.AuditLog) {
+  delete mongoose.models.AuditLog;
 }
-
-AuditLogSchema.pre(
-  ["updateOne", "updateMany", "findOneAndUpdate", "replaceOne"],
-  blockMutation
-);
-AuditLogSchema.pre(
-  ["deleteOne", "deleteMany", "findOneAndDelete", "findOneAndRemove"],
-  blockMutation
-);
 
 export default mongoose.models.AuditLog ||
   mongoose.model("AuditLog", AuditLogSchema);

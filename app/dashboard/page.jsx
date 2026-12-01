@@ -38,7 +38,12 @@ export default function DashboardOverviewPage() {
         const list = Array.isArray(projData)
           ? projData
           : projData.projects || projData.data || [];
-        setProjects(list);
+        setProjects(Array.isArray(list) ? list : []);
+      } else {
+        const errData = await projectsRes.json().catch(() => ({}));
+        setError(
+          errData?.message || `Failed to load projects (HTTP ${projectsRes.status})`
+        );
       }
 
       if (notifRes.ok) {
@@ -47,7 +52,7 @@ export default function DashboardOverviewPage() {
           ? notifData
           : notifData.notifications || notifData.data || [];
         setNotifications(
-          list.map((n, i) => ({
+          (Array.isArray(list) ? list : []).map((n, i) => ({
             ...n,
             _id: n._id || n.id || `notif-${i}`,
             read: Boolean(n.read ?? n.isRead ?? false),
@@ -60,7 +65,7 @@ export default function DashboardOverviewPage() {
         const people = Array.isArray(membersData)
           ? membersData
           : membersData.people || membersData.members || membersData.users || [];
-        const me = people.find(
+        const me = (Array.isArray(people) ? people : []).find(
           (p) => (p.email || "").toLowerCase().trim() === currentUserEmail
         );
         const activeList = Array.isArray(me?.activeTasks)

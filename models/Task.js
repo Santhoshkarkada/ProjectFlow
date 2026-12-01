@@ -2,38 +2,21 @@ import mongoose from "mongoose";
 
 const SubtaskSchema = new mongoose.Schema(
   {
-    title: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    completed: {
-      type: Boolean,
-      default: false,
-    },
+    id: { type: String },
+    title: { type: String, required: true, trim: true },
+    completed: { type: Boolean, default: false },
   },
-  { _id: true }
+  { _id: false }
 );
 
 const CommentSchema = new mongoose.Schema(
   {
-    authorEmail: {
-      type: String,
-      required: true,
-      lowercase: true,
-      trim: true,
-    },
-    text: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now,
-    },
+    id: { type: String },
+    text: { type: String, required: true, trim: true },
+    authorEmail: { type: String, default: "" },
+    createdAt: { type: Date, default: Date.now },
   },
-  { _id: true }
+  { _id: false }
 );
 
 const TaskSchema = new mongoose.Schema(
@@ -44,51 +27,21 @@ const TaskSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    title: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    description: {
-      type: String,
-      default: "",
-      trim: true,
-    },
-    status: {
-      type: String,
-      default: "To Do",
-    },
+    title: { type: String, required: true, trim: true },
+    notes: { type: String, default: "" },
+    description: { type: String, default: "" },
+    status: { type: String, default: "Phase 1: Planning" },
+    stage: { type: String, default: "Phase 1: Planning" },
     priority: {
       type: String,
       enum: ["Low", "Medium", "High"],
       default: "Medium",
     },
-    assignedTo: {
-      type: String,
-      default: "",
-      lowercase: true,
-      trim: true,
-    },
-    deadline: {
-      type: Date,
-      default: null,
-    },
-    reminderDays: {
-      type: [Number],
-      default: [10, 5, 2],
-    },
-    remindersSent: {
-      type: [Number],
-      default: [],
-    },
-    subtasks: {
-      type: [SubtaskSchema],
-      default: [],
-    },
-    comments: {
-      type: [CommentSchema],
-      default: [],
-    },
+    assigneeEmail: { type: String, default: "", lowercase: true, trim: true },
+    deadline: { type: Date, default: null },
+    subtasks: { type: [SubtaskSchema], default: [] },
+    comments: { type: [CommentSchema], default: [] },
+    createdBy: { type: String, default: "" },
   },
   { timestamps: true }
 );

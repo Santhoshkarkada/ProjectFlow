@@ -1,65 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  --background: #020617;
-  --foreground: #f1f5f9;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg-page: #050814;
+  --bg-surface: #0b1020;
+  --text-primary: #f8fafc;
 }
 
 html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  width: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
-  width: 100%;
-  max-width: 100vw;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   overflow-x: hidden;
-  box-sizing: border-box;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-/* Force every dashboard page container to span full screen width */
-.app-full-shell,
-[class*="max-w-"] {
-  max-width: 100% !important;
-}
-
-.dashboard-page,
-[data-dashboard-shell="true"] {
+/* Full-width dashboard utilities */
+.dashboard-page.app-full-shell,
+.dashboard-page .app-full-shell {
   width: 100% !important;
-  max-width: 100% !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  padding-left: clamp(16px, 2.5vw, 40px) !important;
-  padding-right: clamp(16px, 2.5vw, 40px) !important;
-}
-
-/* Responsive multi-column grids that adapt to any screen width */
-.fluid-grid-auto {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
-  gap: clamp(12px, 1.5vw, 20px) !important;
-  width: 100% !important;
+  max-width: none !important;
 }
 
 .fluid-grid-auto {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
-  gap: 20px !important;
-  row-gap: 20px !important;
-  column-gap: 20px !important;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.fluid-board-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+/* Compact centered auth card layout */
+.auth-page-wrapper {
+  min-height: 100vh !important;
   width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px 16px !important;
+}
+
+.auth-card {
+  width: 100% !important;
+  max-width: 540px !important;
+  margin: 0 auto !important;
+  height:540px !important;
 }

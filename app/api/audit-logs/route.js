@@ -1,134 +1,116 @@
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
+import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectMongoDB } from "@/lib/mongodb";
-import Project from "@/models/Project";
 import AuditLog from "@/models/AuditLog";
-import { getUserProjectAccess } from "@/lib/projectPermissions";
+import Project from "@/models/Project";
 
-export async function GET(request) {
+function normalizeEmail(val) {
+  return String(val || "").toLowerCase().trim();
+}
+
+export async function GET(req) {
   try {
+    await connectMongoDB();
     const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
+    const currentEmail = normalizeEmail(session?.user?.email);
+
+    if (!currentEmail) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    await connectMongoDB();
+    const { searchParams } = new URL(req.url);
+    const rawProjectId = String(searchParams.get("projectId") || "").trim();
+    const projectId =
+      rawProjectId &&
+      rawProjectId !== "all" &&
+      rawProjectId !== "undefined" &&
+      rawProjectId !== "null"
+        ? rawProjectId
+        : "";
 
-    const actorEmail = String(session.user.email).toLowerCase().trim();
-    const { searchParams } = new URL(request.url);
-    const filterProjectId = String(searchParams.get("projectId") || "").trim();
-    const filterAction = String(searchParams.get("action") || "").trim();
-    const q = String(searchParams.get("q") || "")
-      .toLowerCase()
-      .trim();
+    // Project-specific audit log
+    if (projectId) {
+      if (!mongoose.Types.ObjectId.isValid(projectId)) {
+        return NextResponse.json(
+          { message: "Invalid projectId" },
+          { status: 400 }
+        );
+      }
 
-    const allProjects = await Project.find({}).lean();
-    const readableProjects = allProjects.filter(
-      (proj) => getUserProjectAccess(proj, actorEmail).canRead
-    );
+      const project = await Project.findById(projectId).lean();
+      if (!project) {
+        return NextResponse.json(
+          { message: "Project not found" },
+          { status: 404 }
+        );
+      }
 
-    if (readableProjects.length === 0) {
+      const objectId = new mongoose.Types.ObjectId(projectId);
+      const logs = await AuditLog.find({
+        $or: [{ projectId: objectId }, { projectId: String(projectId) }],
+      })
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .lean();
+
+      const strictlyScopedLogs = logs.filter(
+        (entry) => String(entry.projectId || "") === String(projectId)
+      );
+
       return NextResponse.json(
         {
-          logs: [],
-          projects: [],
-          message: "No accessible projects found.",
+          scope: "project",
+          projectId,
+          projectTitle: project.title || project.name || "Project",
+          logs: strictlyScopedLogs,
         },
         { status: 200 }
       );
     }
 
-    const readableMap = new Map();
-    const allowedObjectIds = [];
-
-    for (const proj of readableProjects) {
-      const idStr = String(proj._id);
-      const access = getUserProjectAccess(proj, actorEmail);
-      readableMap.set(idStr, {
-        projectId: idStr,
-        projectTitle: proj.title || "Untitled Project",
-        role: access.role,
-      });
-      if (mongoose.Types.ObjectId.isValid(idStr)) {
-        allowedObjectIds.push(new mongoose.Types.ObjectId(idStr));
-      }
-    }
-
-    if (filterProjectId && !readableMap.has(filterProjectId)) {
-      return NextResponse.json(
-        { message: "Forbidden: You are not a member of this project" },
-        { status: 403 }
-      );
-    }
-
-    const query = {
-      projectId: filterProjectId
-        ? new mongoose.Types.ObjectId(filterProjectId)
-        : { $in: allowedObjectIds },
-    };
-
-    if (filterAction && filterAction !== "all") {
-      query.action = filterAction;
-    }
-
-    let logs = await AuditLog.find(query)
-      .sort({ createdAt: -1 })
-      .limit(300)
+    // Account-wide audit log across all projects owned by or shared with the current user
+    const userProjects = await Project.find({
+      $or: [
+        { ownerEmail: currentEmail },
+        { createdBy: currentEmail },
+        { "members.email": currentEmail },
+        { memberEmails: currentEmail },
+      ],
+    })
+      .select("_id")
       .lean();
 
-    if (q) {
-      logs = logs.filter((entry) => {
-        const hay = `${entry.actorEmail || ""} ${entry.targetEmail || ""} ${
-          entry.taskTitle || ""
-        } ${entry.projectTitle || ""} ${entry.details || ""} ${
-          entry.action || ""
-        }`.toLowerCase();
-        return hay.includes(q);
-      });
-    }
+    const projectObjectIds = userProjects.map((p) => p._id);
+    const projectStringIds = projectObjectIds.map((id) => String(id));
+
+    const logs = await AuditLog.find({
+      $or: [
+        { projectId: { $in: projectObjectIds } },
+        { projectId: { $in: projectStringIds } },
+        { actorEmail: currentEmail },
+        { assigneeEmail: currentEmail },
+        { newAssigneeEmail: currentEmail },
+        { previousAssigneeEmail: currentEmail },
+      ],
+    })
+      .sort({ createdAt: -1 })
+      .limit(150)
+      .lean();
 
     return NextResponse.json(
       {
+        scope: "account",
+        accountEmail: currentEmail,
         logs,
-        projects: Array.from(readableMap.values()),
       },
       { status: 200 }
     );
-  } catch (error) {
-    console.error("Error fetching audit logs:", error);
+  } catch (err) {
     return NextResponse.json(
-      { message: "Failed to load audit logs" },
+      { message: err?.message || "Failed to load audit logs" },
       { status: 500 }
     );
   }
-}
-
-export async function POST() {
-  return NextResponse.json(
-    { message: "Audit logs are read-only and cannot be created directly." },
-    { status: 405 }
-  );
-}
-
-export async function PUT() {
-  return NextResponse.json(
-    { message: "Audit logs are immutable and cannot be modified." },
-    { status: 405 }
-  );
-}
-
-export async function PATCH() {
-  return NextResponse.json(
-    { message: "Audit logs are immutable and cannot be modified." },
-    { status: 405 }
-  );
-}
-
-export async function DELETE() {
-  return NextResponse.json(
-    { message: "Audit logs are immutable and cannot be deleted." },
-    { status: 405 }
-  );
 }

@@ -1,42 +1,18 @@
 import mongoose from "mongoose";
 
-const MemberSchema = new mongoose.Schema(
+const ProjectMemberSchema = new mongoose.Schema(
   {
-    email: {
-      type: String,
-      required: true,
-      lowercase: true,
-      trim: true,
-    },
+    email: { type: String, required: true, lowercase: true, trim: true },
+    name: { type: String, default: "" },
     role: {
       type: String,
-      enum: ["read", "write"],
-      default: "write",
+      enum: ["OWNER", "CO_OWNER", "CO-OWNER", "Co-Owner", "ADMIN", "MEMBER", "EMPLOYEE"],
+      default: "MEMBER",
     },
-  },
-  { _id: false }
-);
-
-const PendingInviteSchema = new mongoose.Schema(
-  {
-    email: {
+    status: {
       type: String,
-      required: true,
-      lowercase: true,
-      trim: true,
-    },
-    role: {
-      type: String,
-      enum: ["read", "write"],
-      default: "write",
-    },
-    token: {
-      type: String,
-      required: true,
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now,
+      enum: ["ACTIVE", "INVITED", "PENDING"],
+      default: "ACTIVE",
     },
   },
   { _id: false }
@@ -44,33 +20,16 @@ const PendingInviteSchema = new mongoose.Schema(
 
 const ProjectSchema = new mongoose.Schema(
   {
-    title: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    description: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    owner: {
-      type: String,
-      required: true,
-      lowercase: true,
-      trim: true,
-    },
-    steps: {
+    title: { type: String, required: true, trim: true },
+    name: { type: String, trim: true },
+    description: { type: String, default: "" },
+    ownerEmail: { type: String, required: true, lowercase: true, trim: true },
+    createdBy: { type: String, lowercase: true, trim: true },
+    members: { type: [ProjectMemberSchema], default: [] },
+    memberEmails: { type: [String], default: [] },
+    phases: {
       type: [String],
-      default: ["To Do", "In Progress", "Done"],
-    },
-    members: {
-      type: [MemberSchema],
-      default: [],
-    },
-    pendingInvites: {
-      type: [PendingInviteSchema],
-      default: [],
+      default: ["Phase 1: Planning", "Phase 2: Execution", "Phase 3: Review"],
     },
   },
   { timestamps: true }

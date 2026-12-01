@@ -12,6 +12,14 @@ const DEFAULT_PHASES = [
   "Phase 3: Review",
 ];
 
+function isTaskDone(task) {
+  const s = String(task?.status || task?.stage || "").trim();
+  return (
+    /^(done|completed|complete|closed|finished)$/i.test(s) ||
+    Boolean(task?.completed)
+  );
+}
+
 function resolveProjectId(params) {
   const fromParams =
     params?.projectId || params?.id || params?.slug || params?.project;
@@ -32,14 +40,20 @@ function resolveProjectId(params) {
   return "";
 }
 
-function canEditTaskDetails(role) {
-  const r = String(role || "OWNER").toLowerCase().trim();
-  return ["owner", "co-owner", "co_owner", "coowner", "admin"].includes(r);
+function normalizeRoleKey(role) {
+  return String(role || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+}
+
+function isOwnerOrCoOwner(role) {
+  const k = normalizeRoleKey(role);
+  return ["OWNER", "COOWNER", "ADMIN"].includes(k);
 }
 
 function isCompletedStage(stageName) {
   return /^(done|completed|complete|closed|finished)$/i.test(
-    String(stageName || "").trim()
+    String(stageName || "").trim(),
   );
 }
 
@@ -62,8 +76,12 @@ function phaseKey(val) {
 }
 
 function matchesPhase(taskStatus, phaseName) {
-  const a = String(taskStatus || "").trim().toLowerCase();
-  const b = String(phaseName || "").trim().toLowerCase();
+  const a = String(taskStatus || "")
+    .trim()
+    .toLowerCase();
+  const b = String(phaseName || "")
+    .trim()
+    .toLowerCase();
   if (!a && phaseName === DEFAULT_PHASES[0]) return true;
   if (a === b) return true;
   if (a.includes(b) || b.includes(a)) return true;
@@ -79,7 +97,7 @@ function toDatetimeLocalValue(deadline) {
   if (Number.isNaN(d.getTime())) return "";
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-    d.getHours()
+    d.getHours(),
   )}:${pad(d.getMinutes())}`;
 }
 
@@ -126,8 +144,8 @@ function normalizeSubtasks(raw) {
   const list = Array.isArray(raw?.subtasks)
     ? raw.subtasks
     : Array.isArray(raw?.checklist)
-    ? raw.checklist
-    : [];
+      ? raw.checklist
+      : [];
   return list.map((item, i) => {
     if (typeof item === "string") {
       return { id: `sub-${i}`, title: item, completed: false };
@@ -173,12 +191,15 @@ function normalizeTask(raw, fallbackPhase = DEFAULT_PHASES[0]) {
     notes: obj.notes || obj.description || "",
     status: obj.status || obj.stage || obj.phase || fallbackPhase,
     priority: obj.priority || "Medium",
-    assigneeEmail:
+    assigneeEmail: (
       obj.assigneeEmail ||
       obj.assignee ||
       obj.assignedTo ||
       obj.memberEmail ||
-      "",
+      ""
+    )
+      .toLowerCase()
+      .trim(),
     deadline: obj.deadline || obj.dueDate || null,
     createdAt: obj.createdAt || new Date().toISOString(),
     subtasks: normalizeSubtasks(obj),
@@ -188,7 +209,8 @@ function normalizeTask(raw, fallbackPhase = DEFAULT_PHASES[0]) {
 
 export default function ProjectBoardPage() {
   const params = useParams();
-  const projectId = useMemo(() => resolveProjectId(params), [params]);
+  const projectId = String(params?.id || params?.projectId || "").trim();
+  const activeProjectId = useMemo(() => resolveProjectId(params), [params]);
 
   const { data: session } = useSession();
   const currentUserEmail = (session?.user?.email || "").toLowerCase().trim();
@@ -206,7 +228,13 @@ export default function ProjectBoardPage() {
   const [compactCards, setCompactCards] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Create task form
+  // Add member form state
+  const [showAddMemberModal, setShowAddMemberModal] = useState(false);
+  const [memberEmail, setMemberEmail] = useState("");
+  const [memberRole, setMemberRole] = useState("MEMBER");
+  const [addingMember, setAddingMember] = useState(false);
+
+  // Create task form state
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newNotes, setNewNotes] = useState("");
@@ -221,6 +249,7 @@ export default function ProjectBoardPage() {
   const [editTitle, setEditTitle] = useState("");
   const [editNotes, setEditNotes] = useState("");
   const [editPriority, setEditPriority] = useState("Medium");
+  const [editAssignee, setEditAssignee] = useState("");
   const [editDeadline, setEditDeadline] = useState("");
 
   // Expandable Subtasks & Comments per task
@@ -228,11 +257,80 @@ export default function ProjectBoardPage() {
   const [subtaskDrafts, setSubtaskDrafts] = useState({});
   const [commentDrafts, setCommentDrafts] = useState({});
 
-  const userRole = project?.role || "OWNER";
-  const allowEdit = canEditTaskDetails(userRole);
+  const userRole = useMemo(() => {
+    if (project?.role) return String(project.role).toUpperCase();
+    const owner = String(project?.ownerEmail || "")
+      .toLowerCase()
+      .trim();
+    if (currentUserEmail && owner === currentUserEmail) return "OWNER";
+    const found = (project?.members || []).find(
+      (m) =>
+        String(m?.email || "")
+          .toLowerCase()
+          .trim() === currentUserEmail,
+    );
+    return found?.role ? String(found.role).toUpperCase() : "OWNER";
+  }, [project, currentUserEmail]);
+
+  const canManageProject = isOwnerOrCoOwner(userRole);
+
+  // Ensure current user (Owner / Co-Owner) and project owner are always in assignee options
+  const assignableMembers = useMemo(() => {
+    const map = new Map();
+    const ownerEmail = String(project?.ownerEmail || "")
+      .toLowerCase()
+      .trim();
+
+    if (ownerEmail) {
+      map.set(ownerEmail, {
+        email: ownerEmail,
+        label: `${ownerEmail} (Owner)`,
+      });
+    }
+
+    if (currentUserEmail && canManageProject) {
+      map.set(currentUserEmail, {
+        email: currentUserEmail,
+        label:
+          currentUserEmail === ownerEmail
+            ? `${currentUserEmail} (Owner / You)`
+            : `${currentUserEmail} (You)`,
+      });
+    }
+
+    for (const m of members) {
+      const email = String(m?.email || "")
+        .toLowerCase()
+        .trim();
+      if (!email) continue;
+      if (!map.has(email)) {
+        map.set(email, {
+          email,
+          label: m?.name ? `${m.name} (${email})` : email,
+        });
+      }
+    }
+
+    return Array.from(map.values());
+  }, [members, project?.ownerEmail, currentUserEmail, canManageProject]);
+
+  const refreshMembersOnly = useCallback(async () => {
+    const activeId = activeProjectId || resolveProjectId(params);
+    const res = await safeFetchJson(
+      activeId
+        ? `/api/members?projectId=${encodeURIComponent(activeId)}`
+        : "/api/members",
+    );
+    if (res.ok) {
+      const people = Array.isArray(res.data)
+        ? res.data
+        : res.data?.people || res.data?.members || res.data?.users || [];
+      setMembers(Array.isArray(people) ? people : []);
+    }
+  }, [params, activeProjectId]);
 
   const loadBoard = useCallback(async () => {
-    const activeId = projectId || resolveProjectId(params);
+    const activeId = activeProjectId || resolveProjectId(params);
     if (!activeId) {
       setLoading(false);
       setError("Could not detect project ID from URL.");
@@ -243,15 +341,11 @@ export default function ProjectBoardPage() {
     setError("");
 
     try {
-      const [projRes, tasksRes, fallbackTasksRes, membersRes] =
-        await Promise.all([
-          safeFetchJson(`/api/projects/${encodeURIComponent(activeId)}`),
-          safeFetchJson(
-            `/api/projects/${encodeURIComponent(activeId)}/tasks`
-          ),
-          safeFetchJson(`/api/tasks?projectId=${encodeURIComponent(activeId)}`),
-          safeFetchJson("/api/members"),
-        ]);
+      const [projRes, tasksRes, membersRes] = await Promise.all([
+        safeFetchJson(`/api/projects/${encodeURIComponent(activeId)}`),
+        safeFetchJson(`/api/projects/${encodeURIComponent(activeId)}/tasks`),
+        safeFetchJson(`/api/members?projectId=${encodeURIComponent(activeId)}`),
+      ]);
 
       const projObj = projRes.ok
         ? projRes.data?.project || projRes.data?.data || projRes.data
@@ -261,34 +355,25 @@ export default function ProjectBoardPage() {
         setProject(projObj);
       } else if (!projRes.ok && projRes.status !== 404) {
         setError(
-          projRes.data?.message || `Project load error (${projRes.status})`
+          projRes.data?.message || `Project load error (${projRes.status})`,
         );
       }
 
       const endpointTasks = tasksRes.ok ? extractTaskArray(tasksRes.data) : [];
-      const fallbackTasks = fallbackTasksRes.ok
-        ? extractTaskArray(fallbackTasksRes.data)
-        : [];
       const embeddedTasks = extractTaskArray(projObj || projRes.data);
-
-      const chosen =
-        endpointTasks.length > 0
-          ? endpointTasks
-          : fallbackTasks.length > 0
-          ? fallbackTasks
-          : embeddedTasks;
+      const chosen = endpointTasks.length > 0 ? endpointTasks : embeddedTasks;
 
       setApiInfo(
-        `Project ID: ${activeId} • /api/projects/${activeId} (${projRes.status}) • /tasks (${tasksRes.status}, ${endpointTasks.length}) • /api/tasks (${fallbackTasksRes.status}, ${fallbackTasks.length}) • embedded (${embeddedTasks.length})`
+        `Project ID: ${activeId} • /api/projects/${activeId} (${projRes.status}) • /tasks (${tasksRes.status}, ${endpointTasks.length}) • embedded (${embeddedTasks.length})`,
       );
 
       setTasks(chosen.map((t) => normalizeTask(t, DEFAULT_PHASES[0])));
 
-      if (!projRes.ok && !tasksRes.ok && !fallbackTasksRes.ok) {
+      if (!projRes.ok && !tasksRes.ok) {
         setError(
           tasksRes.data?.message ||
             projRes.data?.message ||
-            "Could not load project or tasks from API"
+            "Could not load project or tasks from API",
         );
       }
 
@@ -305,12 +390,12 @@ export default function ProjectBoardPage() {
       setError(
         err?.name === "AbortError"
           ? "Request timed out while loading board"
-          : err?.message || "Failed to load project board"
+          : err?.message || "Failed to load project board",
       );
     } finally {
       setLoading(false);
     }
-  }, [params, projectId]);
+  }, [params, activeProjectId]);
 
   useEffect(() => {
     loadBoard();
@@ -320,8 +405,8 @@ export default function ProjectBoardPage() {
     const rawPhases = Array.isArray(project?.phases)
       ? project.phases
       : Array.isArray(project?.columns)
-      ? project.columns
-      : [];
+        ? project.columns
+        : [];
 
     const custom = rawPhases
       .map((p) => (typeof p === "string" ? p : p?.name || p?.title))
@@ -377,6 +462,9 @@ export default function ProjectBoardPage() {
         const ts = new Date(t.deadline).getTime();
         if (Number.isNaN(ts) || ts >= now) return false;
       }
+      if (filterMode === "COMPLETED") {
+        return isTaskDone(t);
+      }
 
       if (
         priorityFilter !== "all" &&
@@ -387,7 +475,8 @@ export default function ProjectBoardPage() {
       }
 
       if (q) {
-        const hay = `${t.title || ""} ${t.notes || ""} ${assignee}`.toLowerCase();
+        const hay =
+          `${t.title || ""} ${t.notes || ""} ${assignee}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
 
@@ -404,7 +493,14 @@ export default function ProjectBoardPage() {
       const cb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return cb - ca;
     });
-  }, [tasks, filterMode, priorityFilter, sortBy, searchQuery, currentUserEmail]);
+  }, [
+    tasks,
+    filterMode,
+    priorityFilter,
+    sortBy,
+    searchQuery,
+    currentUserEmail,
+  ]);
 
   const tasksByPhase = useMemo(() => {
     const map = new Map();
@@ -424,12 +520,53 @@ export default function ProjectBoardPage() {
     return map;
   }, [filteredTasks, phases]);
 
+  async function handleAddMember(e) {
+    e.preventDefault();
+    const activeId = activeProjectId || resolveProjectId(params);
+    if (!memberEmail.trim() || !activeId) return;
+
+    setAddingMember(true);
+    setError("");
+
+    try {
+      const { ok, status, data } = await safeFetchJson(
+        `/api/projects/${encodeURIComponent(activeId)}/members`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: memberEmail.trim().toLowerCase(),
+            role: memberRole,
+          }),
+        },
+      );
+
+      if (!ok) {
+        setError(data?.message || `Failed to add member (HTTP ${status})`);
+        return;
+      }
+
+      setMemberEmail("");
+      setMemberRole("MEMBER");
+      setShowAddMemberModal(false);
+      await refreshMembersOnly();
+    } catch {
+      setError("Failed to add member");
+    } finally {
+      setAddingMember(false);
+    }
+  }
+
   async function handleCreateTask(e) {
     e.preventDefault();
-    const activeId = projectId || resolveProjectId(params);
+    const activeId = activeProjectId || resolveProjectId(params);
     if (!newTitle.trim() || !activeId) return;
     setSavingTask(true);
     setError("");
+
+    const cleanAssignee = String(newAssignee || "")
+      .toLowerCase()
+      .trim();
 
     const payload = {
       title: newTitle.trim(),
@@ -438,8 +575,8 @@ export default function ProjectBoardPage() {
       status: newPhase,
       stage: newPhase,
       priority: newPriority,
-      assigneeEmail: newAssignee.trim(),
-      assignee: newAssignee.trim(),
+      assigneeEmail: cleanAssignee,
+      assignee: cleanAssignee,
       deadline: newDeadline || null,
     };
 
@@ -450,7 +587,7 @@ export default function ProjectBoardPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
-        }
+        },
       );
 
       if (!ok) {
@@ -460,13 +597,13 @@ export default function ProjectBoardPage() {
 
       const created = normalizeTask(
         data?.task || data?.createdTask || data?.data || data || payload,
-        newPhase
+        newPhase,
       );
       if (!created.title || created.title === "Untitled Task") {
         created.title = payload.title;
       }
       if (!created.status) created.status = newPhase;
-      if (!created.assigneeEmail) created.assigneeEmail = payload.assigneeEmail;
+      if (!created.assigneeEmail) created.assigneeEmail = cleanAssignee;
       if (!created.notes) created.notes = payload.notes;
 
       setTasks((prev) => [created, ...prev]);
@@ -475,6 +612,7 @@ export default function ProjectBoardPage() {
       setNewAssignee("");
       setNewDeadline("");
       setShowAssignModal(false);
+      await refreshMembersOnly();
     } catch {
       setError("Failed to create task");
     } finally {
@@ -487,45 +625,89 @@ export default function ProjectBoardPage() {
     setEditTitle(task.title || "");
     setEditNotes(task.notes || "");
     setEditPriority(task.priority || "Medium");
+    setEditAssignee(task.assigneeEmail || "");
     setEditDeadline(toDatetimeLocalValue(task.deadline));
   }
 
   async function handleSaveEdit(e, taskId) {
     e.preventDefault();
     if (!editTitle.trim()) return;
+    const trimmedAssignee = String(editAssignee || "")
+      .toLowerCase()
+      .trim();
     await handleTaskUpdate(taskId, {
       title: editTitle.trim(),
       notes: editNotes.trim(),
       description: editNotes.trim(),
       priority: editPriority,
+      assigneeEmail: trimmedAssignee,
+      assignee: trimmedAssignee,
       deadline: editDeadline || null,
     });
     setEditingTaskId(null);
   }
 
   async function handleTaskUpdate(taskId, patch) {
-    const activeId = projectId || resolveProjectId(params);
+    const activeId = activeProjectId || resolveProjectId(params);
     if (!activeId || !taskId) return;
     setError("");
 
+    const normalizedPatch = { ...patch };
+    if (
+      Object.prototype.hasOwnProperty.call(normalizedPatch, "assigneeEmail")
+    ) {
+      normalizedPatch.assigneeEmail = String(
+        normalizedPatch.assigneeEmail || "",
+      )
+        .toLowerCase()
+        .trim();
+    }
+    if (Object.prototype.hasOwnProperty.call(normalizedPatch, "assignee")) {
+      normalizedPatch.assignee = String(normalizedPatch.assignee || "")
+        .toLowerCase()
+        .trim();
+    }
+
     setTasks((prev) =>
-      prev.map((t) => (t._id === taskId ? { ...t, ...patch } : t))
+      prev.map((t) => (t._id === taskId ? { ...t, ...normalizedPatch } : t)),
     );
 
     try {
-      const { ok, data } = await safeFetchJson(
-        `/api/projects/${encodeURIComponent(activeId)}/tasks/${encodeURIComponent(
-          taskId
-        )}`,
-        {
-          method: "PATCH",
+      const endpoint = `/api/projects/${encodeURIComponent(
+        activeId,
+      )}/tasks/${encodeURIComponent(taskId)}`;
+
+      let res = await safeFetchJson(endpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(normalizedPatch),
+      });
+
+      if (res.status === 405) {
+        res = await safeFetchJson(endpoint, {
+          method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(patch),
-        }
-      );
-      if (!ok) {
-        setError(data?.message || "Failed to update task");
+          body: JSON.stringify(normalizedPatch),
+        });
+      }
+
+      if (!res.ok) {
+        setError(
+          res.data?.message || `Failed to update task (HTTP ${res.status})`,
+        );
         await loadBoard();
+        return;
+      }
+
+      if (
+        Object.prototype.hasOwnProperty.call(
+          normalizedPatch,
+          "assigneeEmail",
+        ) ||
+        Object.prototype.hasOwnProperty.call(normalizedPatch, "assignee") ||
+        Object.prototype.hasOwnProperty.call(normalizedPatch, "status")
+      ) {
+        await refreshMembersOnly();
       }
     } catch {
       setError("Failed to update task");
@@ -533,7 +715,7 @@ export default function ProjectBoardPage() {
   }
 
   async function handleDeleteTask(taskId) {
-    const activeId = projectId || resolveProjectId(params);
+    const activeId = activeProjectId || resolveProjectId(params);
     if (!activeId || !taskId) return;
     setError("");
     setTasks((prev) => prev.filter((t) => t._id !== taskId));
@@ -541,18 +723,65 @@ export default function ProjectBoardPage() {
     try {
       const { ok, data } = await safeFetchJson(
         `/api/projects/${encodeURIComponent(activeId)}/tasks/${encodeURIComponent(
-          taskId
+          taskId,
         )}`,
-        { method: "DELETE" }
+        { method: "DELETE" },
       );
       if (!ok) {
         setError(data?.message || "Failed to delete task");
         await loadBoard();
+        return;
       }
+      await refreshMembersOnly();
     } catch {
       setError("Failed to delete task");
     }
   }
+
+ async function handleToggleTaskComplete(task) {
+  const tid = String(task?._id || task?.id || "");
+  if (!tid) return;
+
+  const currentlyDone = isTaskDone(task);
+  const nextDone = !currentlyDone;
+  const nextStatus = nextDone ? "Completed" : "Phase 1: Planning";
+
+  // 1. Update UI state immediately so the badge/mark shows right away
+  setTasks((prev) =>
+    prev.map((t) => {
+      const id = String(t?._id || t?.id || "");
+      if (id !== tid) return t;
+      return {
+        ...t,
+        status: nextStatus,
+        stage: nextStatus,
+        completed: nextDone,
+      };
+    })
+  );
+
+  // 2. Persist change to backend
+  const activeId = activeProjectId || resolveProjectId(params);
+  if (activeId) {
+    await fetch(
+      `/api/projects/${encodeURIComponent(activeId)}/tasks/${encodeURIComponent(tid)}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: nextStatus,
+          stage: nextStatus,
+          completed: nextDone,
+        }),
+      }
+    );
+  }
+
+  // 3. Re-sync board data from server
+  if (typeof loadBoard === "function") {
+    await loadBoard();
+  }
+}
 
   async function handleAddSubtask(e, task) {
     e.preventDefault();
@@ -577,7 +806,7 @@ export default function ProjectBoardPage() {
 
   async function handleToggleSubtask(task, subtaskId) {
     const nextSubtasks = (task.subtasks || []).map((s) =>
-      s.id === subtaskId ? { ...s, completed: !s.completed } : s
+      s.id === subtaskId ? { ...s, completed: !s.completed } : s,
     );
     await handleTaskUpdate(task._id, {
       subtasks: nextSubtasks,
@@ -603,6 +832,10 @@ export default function ProjectBoardPage() {
     setCommentDrafts((prev) => ({ ...prev, [task._id]: "" }));
     await handleTaskUpdate(task._id, { comments: nextComments });
   }
+
+  const projectAuditHref = activeProjectId
+    ? `/dashboard/audit-log?projectId=${encodeURIComponent(activeProjectId)}`
+    : "/dashboard/audit-log";
 
   return (
     <div
@@ -651,6 +884,12 @@ export default function ProjectBoardPage() {
             >
               All Members
             </Link>
+            <Link
+              href="/dashboard/audit-log"
+              className="text-sm text-slate-300 transition hover:text-white"
+            >
+              Account Audit Log
+            </Link>
           </div>
           <NotificationPanel />
         </div>
@@ -683,9 +922,12 @@ export default function ProjectBoardPage() {
             </div>
             <p className="mt-1 text-xs text-slate-400">
               {tasks.length} task{tasks.length === 1 ? "" : "s"} •{" "}
-              {members.length || 1} member
-              {(members.length || 1) === 1 ? "" : "s"} • {stats.completed}/
-              {tasks.length} completed ({stats.completionPct}%)
+              {assignableMembers.length || members.length || 1} member
+              {(assignableMembers.length || members.length || 1) === 1
+                ? ""
+                : "s"}{" "}
+              • {stats.completed}/{tasks.length} completed (
+              {stats.completionPct}%)
             </p>
             <div className="mt-2 h-1.5 w-64 max-w-full overflow-hidden rounded-full bg-slate-800">
               <div
@@ -704,26 +946,92 @@ export default function ProjectBoardPage() {
               Refresh
             </button>
             <Link
-              href="/dashboard/members"
-              className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+              href={`/dashboard/projects/${encodeURIComponent(projectId)}/members`}
+              className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
             >
-              Members ({members.length || 1})
+              Members ({members.length})
             </Link>
             <Link
-              href="/dashboard/audit-log"
+              href={projectAuditHref}
               className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
             >
-              Audit Log
+              Project Audit Log
             </Link>
+            {canManageProject && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddMemberModal((prev) => !prev);
+                  setShowAssignModal(false);
+                }}
+                className="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 font-medium text-indigo-200 transition hover:bg-indigo-500/25 hover:text-white"
+              >
+                {showAddMemberModal ? "Close Invite" : "+ Add Member"}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setShowAssignModal((prev) => !prev)}
+              onClick={() => {
+                setShowAssignModal((prev) => !prev);
+                setShowAddMemberModal(false);
+              }}
               className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white transition hover:bg-indigo-500"
             >
               {showAssignModal ? "Hide Form" : "+ Assign Task"}
             </button>
           </div>
         </div>
+
+        {showAddMemberModal && canManageProject && (
+          <form
+            onSubmit={handleAddMember}
+            style={{ marginTop: "20px" }}
+            className="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-5"
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                gap: "16px",
+              }}
+            >
+              <div>
+                <label className="block text-xs text-slate-300">
+                  Member Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={memberEmail}
+                  onChange={(e) => setMemberEmail(e.target.value)}
+                  placeholder="teammate@example.com"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-300">Role</label>
+                <select
+                  value={memberRole}
+                  onChange={(e) => setMemberRole(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                >
+                  <option value="MEMBER">Member</option>
+                  <option value="CO_OWNER">Co-Owner</option>
+                  <option value="ADMIN">Admin</option>
+                </select>
+              </div>
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="submit"
+                disabled={addingMember}
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+              >
+                {addingMember ? "Adding..." : "Add to Project"}
+              </button>
+            </div>
+          </form>
+        )}
 
         {showAssignModal && (
           <form
@@ -739,7 +1047,9 @@ export default function ProjectBoardPage() {
               }}
             >
               <div>
-                <label className="block text-xs text-slate-300">Task Title</label>
+                <label className="block text-xs text-slate-300">
+                  Task Title
+                </label>
                 <input
                   type="text"
                   required
@@ -776,15 +1086,20 @@ export default function ProjectBoardPage() {
               </div>
               <div>
                 <label className="block text-xs text-slate-300">
-                  Assignee Email
+                  Assignee (Self or Member)
                 </label>
-                <input
-                  type="email"
+                <select
                   value={newAssignee}
                   onChange={(e) => setNewAssignee(e.target.value)}
-                  placeholder="member@example.com"
                   className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-                />
+                >
+                  <option value="">Unassigned</option>
+                  {assignableMembers.map((person) => (
+                    <option key={person.email} value={person.email}>
+                      {person.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs text-slate-300">Deadline</label>
@@ -921,6 +1236,17 @@ export default function ProjectBoardPage() {
             >
               {compactCards ? "Expanded Cards" : "Compact Cards"}
             </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode("COMPLETED")}
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition ${
+                filterMode === "COMPLETED"
+                  ? "bg-emerald-600 text-white"
+                  : "border border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
+              }`}
+            >
+              Completed
+            </button>
           </div>
 
           <input
@@ -980,7 +1306,9 @@ export default function ProjectBoardPage() {
                   }}
                 >
                   <div className="mb-4 flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-white">{phase}</h2>
+                    <h2 className="text-sm font-semibold text-white">
+                      {phase}
+                    </h2>
                     <span className="rounded-full border border-slate-700 bg-slate-800/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200">
                       {phaseTasks.length}
                     </span>
@@ -1004,10 +1332,13 @@ export default function ProjectBoardPage() {
                         const isEditing = editingTaskId === tid;
                         const isDetailsOpen = openDetailsTaskId === tid;
                         const subtasks = task.subtasks || [];
+                        const done = isTaskDone(task);
                         const completedSubtasks = subtasks.filter(
-                          (s) => s.completed
+                          (s) => s.completed,
                         ).length;
                         const comments = task.comments || [];
+                        const canModifyTask =
+                          canManageProject || assignee === currentUserEmail;
 
                         return (
                           <div
@@ -1051,6 +1382,25 @@ export default function ProjectBoardPage() {
                                     <option value="Medium">Medium</option>
                                     <option value="High">High</option>
                                   </select>
+                                  {canManageProject && (
+                                    <select
+                                      value={editAssignee}
+                                      onChange={(e) =>
+                                        setEditAssignee(e.target.value)
+                                      }
+                                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                                    >
+                                      <option value="">Unassigned</option>
+                                      {assignableMembers.map((person) => (
+                                        <option
+                                          key={person.email}
+                                          value={person.email}
+                                        >
+                                          {person.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  )}
                                   <input
                                     type="datetime-local"
                                     value={editDeadline}
@@ -1085,27 +1435,44 @@ export default function ProjectBoardPage() {
                                   <div className="flex shrink-0 items-center gap-1.5">
                                     <span
                                       className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${getPriorityStyle(
-                                        task.priority
+                                        task.priority,
                                       )}`}
                                     >
                                       {task.priority || "Medium"}
                                     </span>
-                                    {allowEdit && (
-                                      <button
-                                        type="button"
-                                        onClick={() => startEditingTask(task)}
-                                        className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-200 hover:border-indigo-500 hover:text-white"
-                                      >
-                                        Edit
-                                      </button>
+                                    {canManageProject && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() => startEditingTask(task)}
+                                          className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-200 hover:border-indigo-500 hover:text-white"
+                                        >
+                                          Edit
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteTask(tid)}
+                                          className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium text-rose-300 hover:bg-rose-500/20"
+                                        >
+                                          Del
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleToggleTaskComplete(task)
+                                          }
+                                          className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                                            done
+                                              ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30"
+                                              : "border border-slate-700 bg-slate-900 text-slate-200 hover:border-emerald-500 hover:text-emerald-300"
+                                          }`}
+                                        >
+                                          {done
+                                            ? "✓ Completed"
+                                            : "Mark Complete"}
+                                        </button>
+                                      </>
                                     )}
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDeleteTask(tid)}
-                                      className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium text-rose-300 hover:bg-rose-500/20"
-                                    >
-                                      Del
-                                    </button>
                                   </div>
                                 </div>
 
@@ -1131,7 +1498,7 @@ export default function ProjectBoardPage() {
                                           month: "short",
                                           hour: "2-digit",
                                           minute: "2-digit",
-                                        }
+                                        },
                                       )}
                                     </span>
                                   )}
@@ -1139,13 +1506,13 @@ export default function ProjectBoardPage() {
                               </>
                             )}
 
-                            {/* Subtasks & Comments Summary Toggle */}
+                            {/* Subtasks & Comments */}
                             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                               <button
                                 type="button"
                                 onClick={() =>
                                   setOpenDetailsTaskId(
-                                    isDetailsOpen ? null : tid
+                                    isDetailsOpen ? null : tid,
                                   )
                                 }
                                 className="rounded-md border border-slate-800 bg-slate-900/90 px-2.5 py-1 font-medium text-slate-300 transition hover:border-indigo-500/50 hover:text-white"
@@ -1158,7 +1525,7 @@ export default function ProjectBoardPage() {
                                 type="button"
                                 onClick={() =>
                                   setOpenDetailsTaskId(
-                                    isDetailsOpen ? null : tid
+                                    isDetailsOpen ? null : tid,
                                   )
                                 }
                                 className="text-indigo-300 hover:underline"
@@ -1169,7 +1536,6 @@ export default function ProjectBoardPage() {
 
                             {isDetailsOpen && (
                               <div className="mt-3 space-y-3 rounded-xl border border-slate-800/90 bg-slate-900/70 p-3">
-                                {/* Subtasks */}
                                 <div>
                                   <p className="text-[11px] font-semibold text-slate-200">
                                     Subtasks ({completedSubtasks}/
@@ -1183,6 +1549,7 @@ export default function ProjectBoardPage() {
                                       >
                                         <input
                                           type="checkbox"
+                                          disabled={!canModifyTask}
                                           checked={Boolean(sub.completed)}
                                           onChange={() =>
                                             handleToggleSubtask(task, sub.id)
@@ -1201,32 +1568,35 @@ export default function ProjectBoardPage() {
                                       </label>
                                     ))}
                                   </div>
-                                  <form
-                                    onSubmit={(e) => handleAddSubtask(e, task)}
-                                    className="mt-2 flex gap-1.5"
-                                  >
-                                    <input
-                                      type="text"
-                                      value={subtaskDrafts[tid] || ""}
-                                      onChange={(e) =>
-                                        setSubtaskDrafts((prev) => ({
-                                          ...prev,
-                                          [tid]: e.target.value,
-                                        }))
+                                  {canModifyTask && (
+                                    <form
+                                      onSubmit={(e) =>
+                                        handleAddSubtask(e, task)
                                       }
-                                      placeholder="Add subtask..."
-                                      className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-white outline-none focus:border-indigo-500"
-                                    />
-                                    <button
-                                      type="submit"
-                                      className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-indigo-500"
+                                      className="mt-2 flex gap-1.5"
                                     >
-                                      Add
-                                    </button>
-                                  </form>
+                                      <input
+                                        type="text"
+                                        value={subtaskDrafts[tid] || ""}
+                                        onChange={(e) =>
+                                          setSubtaskDrafts((prev) => ({
+                                            ...prev,
+                                            [tid]: e.target.value,
+                                          }))
+                                        }
+                                        placeholder="Add subtask..."
+                                        className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-white outline-none focus:border-indigo-500"
+                                      />
+                                      <button
+                                        type="submit"
+                                        className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-indigo-500"
+                                      >
+                                        Add
+                                      </button>
+                                    </form>
+                                  )}
                                 </div>
 
-                                {/* Comments */}
                                 <div className="border-t border-slate-800 pt-2.5">
                                   <p className="text-[11px] font-semibold text-slate-200">
                                     Comments ({comments.length})
@@ -1276,33 +1646,37 @@ export default function ProjectBoardPage() {
                             {/* Assignee & Phase Dropdowns */}
                             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3">
                               <select
+                                disabled={!canManageProject}
                                 value={assignee}
                                 onChange={(e) =>
                                   handleTaskUpdate(tid, {
                                     assigneeEmail: e.target.value,
+                                    assignee: e.target.value,
                                   })
                                 }
-                                className="flex-1 rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-[11px] text-slate-200 outline-none"
+                                className="flex-1 rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-[11px] text-slate-200 outline-none disabled:opacity-60"
                               >
                                 <option value="">Unassigned</option>
-                                {members.map((m, mIdx) => {
-                                  const email = m.email || "";
-                                  return (
-                                    <option key={email || mIdx} value={email}>
-                                      {email || m.name || "Member"}
-                                    </option>
-                                  );
-                                })}
+                                {assignableMembers.map((person) => (
+                                  <option
+                                    key={person.email}
+                                    value={person.email}
+                                  >
+                                    {person.label}
+                                  </option>
+                                ))}
                               </select>
 
                               <select
+                                disabled={!canModifyTask}
                                 value={task.status || phase}
                                 onChange={(e) =>
                                   handleTaskUpdate(tid, {
                                     status: e.target.value,
+                                    stage: e.target.value,
                                   })
                                 }
-                                className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-[11px] text-slate-200 outline-none"
+                                className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-[11px] text-slate-200 outline-none disabled:opacity-60"
                               >
                                 {phases.map((p) => (
                                   <option key={p} value={p}>
