@@ -4,8 +4,35 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectMongoDB } from "@/lib/mongodb";
 import Project from "@/models/Project";
 
+let TaskModel = null;
+try {
+  TaskModel = (await import("@/models/Task")).default;
+} catch {
+  TaskModel = null;
+}
+
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function normalizePhases(rawPhases) {
+  if (!Array.isArray(rawPhases)) {
+    return ["Phase 1: Planning", "Phase 2: Execution", "Phase 3: Review"];
+  }
+  const seen = new Set();
+  const cleaned = [];
+  for (const item of rawPhases) {
+    const label = String(item || "").trim();
+    if (!label) continue;
+    const key = label.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      cleaned.push(label);
+    }
+  }
+  return cleaned.length > 0
+    ? cleaned
+    : ["Phase 1: Planning", "Phase 2: Execution", "Phase 3: Review"];
 }
 
 export async function GET() {
@@ -63,6 +90,8 @@ export async function POST(req) {
       );
     }
 
+    const phases = normalizePhases(body.phases);
+
     const initialMembers = [
       {
         email: ownerEmail,
@@ -80,11 +109,31 @@ export async function POST(req) {
       createdBy: ownerEmail,
       members: initialMembers,
       memberEmails: [ownerEmail],
-      phases:
-        Array.isArray(body.phases) && body.phases.length > 0
-          ? body.phases
-          : ["Phase 1: Planning", "Phase 2: Execution", "Phase 3: Review"],
+      phases,
     });
+
+    if (TaskModel && Array.isArray(body.starterTasks) && body.starterTasks.length > 0) {
+      const validStatuses = new Set(phases);
+      const docs = body.starterTasks
+        .map((t) => {
+          const taskTitle = String(t?.title || "").trim();
+          if (!taskTitle) return null;
+          const status = validStatuses.has(t?.status) ? t.status : phases[0];
+          return {
+            projectId: project._id,
+            title: taskTitle,
+            status,
+            priority: String(t?.priority || "MEDIUM").toUpperCase(),
+            assigneeEmail: ownerEmail,
+            createdBy: ownerEmail,
+          };
+        })
+        .filter(Boolean);
+
+      if (docs.length > 0) {
+        await TaskModel.insertMany(docs);
+      }
+    }
 
     return NextResponse.json({ project }, { status: 201 });
   } catch (err) {

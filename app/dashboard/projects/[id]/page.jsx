@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import NotificationPanel from "@/components/NotificationPanel";
-
+import ProjectExportButtons from "@/components/ProjectExportButtons";
 const DEFAULT_PHASES = [
   "Phase 1: Planning",
   "Phase 2: Execution",
@@ -957,6 +957,7 @@ export default function ProjectBoardPage() {
             >
               Project Audit Log
             </Link>
+            <ProjectExportButtons project={project} tasks={tasks} />
             {canManageProject && (
               <button
                 type="button"

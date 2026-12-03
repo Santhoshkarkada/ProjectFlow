@@ -9,6 +9,11 @@ const EmailVerificationSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
+    purpose: {
+      type: String,
+      enum: ["REGISTER", "RESET_PASSWORD"],
+      default: "REGISTER",
+    },
     name: {
       type: String,
       default: "",
@@ -34,8 +39,8 @@ const EmailVerificationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// MongoDB TTL index automatically removes expired OTP records
 EmailVerificationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+EmailVerificationSchema.index({ email: 1, purpose: 1 });
 
 export default mongoose.models.EmailVerification ||
   mongoose.model("EmailVerification", EmailVerificationSchema);

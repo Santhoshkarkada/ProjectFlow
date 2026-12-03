@@ -10,6 +10,14 @@ import {
   sendTaskAssignmentEmail,
   sendTaskActivityEmail,
 } from "@/lib/taskAssignmentEmail";
+import { extractMentions } from "@/lib/mentions";
+
+let NotificationModel = null;
+try {
+  NotificationModel = (await import("@/models/Notification")).default;
+} catch {
+  NotificationModel = null;
+}
 
 function normalizeEmail(val) {
   return String(val || "").toLowerCase().trim();
@@ -41,6 +49,43 @@ async function resolveProjectId(context) {
 function formatAssignee(email) {
   const clean = String(email || "").trim();
   return clean || "Unassigned";
+}
+
+function getNewCommentMentions(existingComments, updatedComments, members, actorEmail) {
+  const prevList = Array.isArray(existingComments) ? existingComments : [];
+  const nextList = Array.isArray(updatedComments) ? updatedComments : [];
+
+  const prevKeys = new Set(
+    prevList.map((c) =>
+      String(c?.id || c?._id || `${c?.authorEmail || ""}:${c?.text || ""}`)
+    )
+  );
+
+  const addedComments = nextList.filter((c) => {
+    const key = String(
+      c?.id || c?._id || `${c?.authorEmail || ""}:${c?.text || ""}`
+    );
+    return !prevKeys.has(key);
+  });
+
+  const commentsToScan =
+    addedComments.length > 0
+      ? addedComments
+      : nextList.length > prevList.length
+      ? nextList.slice(prevList.length)
+      : [];
+
+  const mentioned = new Set();
+  for (const comment of commentsToScan) {
+    const hits = extractMentions(comment?.text || "", members || []);
+    for (const email of hits) {
+      if (email !== actorEmail) {
+        mentioned.add(email);
+      }
+    }
+  }
+
+  return Array.from(mentioned);
 }
 
 function buildChangeSummary({ existing, updateFields, updated }) {
@@ -162,7 +207,7 @@ async function updateTaskHandler(req, context) {
 
     const body = await req.json();
 
-    const existing = await Task.findOne({ _id: taskId, projectId });
+    const existing = await Task.findOne({ _id: taskId, projectId }).lean();
     if (!existing) {
       return NextResponse.json({ message: "Task not found" }, { status: 404 });
     }
@@ -238,6 +283,15 @@ async function updateTaskHandler(req, context) {
     const taskTitle = updated.title || updated.name || "Untitled Task";
     const nextAssignee = extractEmailField(updated);
 
+    const mentionedEmails = Array.isArray(updateFields.comments)
+      ? getNewCommentMentions(
+          existing.comments,
+          updateFields.comments,
+          project?.members || [],
+          actorEmail
+        )
+      : [];
+
     const info = buildChangeSummary({ existing, updateFields, updated });
     const assigneeChanged =
       updateFields.assigneeEmail !== undefined &&
@@ -273,6 +327,24 @@ async function updateTaskHandler(req, context) {
       // Do not fail task update if audit log fails
     }
 
+    if (NotificationModel && mentionedEmails.length > 0) {
+      try {
+        await Promise.all(
+          mentionedEmails.map((recipientEmail) =>
+            NotificationModel.create({
+              recipientEmail,
+              projectId,
+              projectTitle,
+              message: `${actorName} mentioned you in "${taskTitle}"`,
+              read: false,
+            })
+          )
+        );
+      } catch {
+        // Ignore notification errors
+      }
+    }
+
     let emailStatus = { emailSent: false, emailError: "" };
     try {
       if (nextAssignee && nextAssignee !== previousAssignee) {
@@ -302,6 +374,22 @@ async function updateTaskHandler(req, context) {
           deadline: updated.deadline || updated.dueDate || null,
         });
       }
+
+      for (const mentionedEmail of mentionedEmails) {
+        await sendTaskActivityEmail({
+          toEmail: mentionedEmail,
+          actorName,
+          actionLabel: "Mentioned in Task Comment",
+          summary: `${actorName} mentioned you on "${taskTitle}"`,
+          projectId: String(projectId),
+          projectTitle,
+          taskTitle,
+          taskDescription: updated.notes || updated.description || "",
+          status: updated.status || updated.stage || "Phase 1: Planning",
+          priority: updated.priority || "Medium",
+          deadline: updated.deadline || updated.dueDate || null,
+        });
+      }
     } catch (mailErr) {
       emailStatus = {
         emailSent: false,
@@ -310,7 +398,7 @@ async function updateTaskHandler(req, context) {
     }
 
     return NextResponse.json(
-      { task: updated, ...emailStatus },
+      { task: updated, mentionedEmails, ...emailStatus },
       { status: 200 }
     );
   } catch (err) {
