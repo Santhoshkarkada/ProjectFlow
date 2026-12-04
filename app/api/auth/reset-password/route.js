@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
         className="rounded-2xl p-8 backdrop-blur-xl"
       >
         <div className="text-center">
-          <span className="inline-flex items-center rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-300">
+          <span className="inline-flex items-center rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
             Account Recovery
           </span>
           <h1 className="mt-2 text-2xl font-bold text-white">
@@ -133,7 +133,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500"
+                className="mt-1.5 w-full rounded-xl border border-slate-800 bg-[#090D16]/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -162,7 +162,7 @@ export default function ForgotPasswordPage() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                 placeholder="123456"
-                className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.35em] text-white outline-none focus:border-blue-500"
+                className="mt-1.5 w-full rounded-xl border border-slate-800 bg-[#090D16]/90 px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.35em] text-white outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -177,7 +177,7 @@ export default function ForgotPasswordPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"
+                className="mt-1.5 w-full rounded-xl border border-slate-800 bg-[#090D16]/90 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -198,7 +198,7 @@ export default function ForgotPasswordPage() {
         <div className="mt-6 border-t border-slate-800/80 pt-5 text-center">
           <Link
             href="/auth/login"
-            className="text-xs font-semibold text-blue-400 hover:text-blue-300 hover:underline"
+            className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 hover:underline"
           >
             Back to Sign In
           </Link>

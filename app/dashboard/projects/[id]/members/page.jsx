@@ -265,11 +265,11 @@ export default function ProjectMembersPage() {
   return (
     <div
       style={{ width: "100%", maxWidth: "none", minHeight: "100vh" }}
-      className="app-full-shell dashboard-page bg-slate-950 text-slate-100"
+      className="app-full-shell dashboard-page bg-[#090D16] text-slate-100"
     >
       <header
         style={{ width: "100%", maxWidth: "none" }}
-        className="app-full-shell border-b border-slate-800/90 bg-slate-900/80 backdrop-blur"
+        className="app-full-shell border-b border-slate-800/90 bg-[#0F1624]/80 backdrop-blur"
       >
         <div
           style={{
@@ -340,7 +340,7 @@ export default function ProjectMembersPage() {
 
           <Link
             href={`/dashboard/projects/${encodeURIComponent(projectId)}`}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+            className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500"
           >
             ← Back to Board
           </Link>
@@ -349,7 +349,7 @@ export default function ProjectMembersPage() {
         {/* Add or Set Member Role */}
         <form
           onSubmit={handleAddOrSetMember}
-          className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/75 p-5"
+          className="mt-6 rounded-2xl border border-slate-800 bg-[#0F1624]/75 p-5"
         >
           <h2 className="text-sm font-bold text-white">Add or Set Member Role</h2>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -359,12 +359,12 @@ export default function ProjectMembersPage() {
               placeholder="teammate@example.com"
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white outline-none focus:border-indigo-500"
+              className="flex-1 rounded-xl border border-slate-700 bg-[#090D16] px-3.5 py-2.5 text-xs text-white outline-none focus:border-emerald-500"
             />
             <select
               value={roleInput}
               onChange={(e) => setRoleInput(e.target.value)}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-indigo-500"
+              className="rounded-xl border border-slate-700 bg-[#090D16] px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-emerald-500"
             >
               {ROLE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -375,18 +375,18 @@ export default function ProjectMembersPage() {
             <button
               type="submit"
               disabled={savingMember}
-              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
+              className="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
             >
               {savingMember ? "Saving..." : "Save Member"}
             </button>
           </div>
           {feedback && (
-            <p className="mt-2.5 text-xs text-indigo-300">{feedback}</p>
+            <p className="mt-2.5 text-xs text-emerald-300">{feedback}</p>
           )}
         </form>
 
         {/* Role Filter & Search */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0F1624]/60 p-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {ROLE_FILTERS.map((rf) => (
               <button
@@ -395,8 +395,8 @@ export default function ProjectMembersPage() {
                 onClick={() => setRoleFilter(rf.key)}
                 className={`rounded-xl px-3.5 py-1.5 font-medium transition ${
                   roleFilter === rf.key
-                    ? "bg-indigo-600 text-white"
-                    : "border border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
+                    ? "bg-emerald-600 text-white"
+                    : "border border-slate-700 bg-[#090D16] text-slate-300 hover:text-white"
                 }`}
               >
                 {rf.label}
@@ -409,7 +409,7 @@ export default function ProjectMembersPage() {
             placeholder="Search member email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white outline-none focus:border-indigo-500 sm:w-64"
+            className="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3.5 py-2 text-xs text-white outline-none focus:border-emerald-500 sm:w-64"
           />
         </div>
 
@@ -425,7 +425,7 @@ export default function ProjectMembersPage() {
             Loading members and assigned tasks...
           </p>
         ) : filteredMembers.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-8 text-center text-xs text-slate-400">
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-[#0F1624]/50 p-8 text-center text-xs text-slate-400">
             No matching members in this project.
           </div>
         ) : (
@@ -442,7 +442,7 @@ export default function ProjectMembersPage() {
               return (
                 <div
                   key={person.email || `m-${idx}`}
-                  className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4"
+                  className="rounded-2xl border border-slate-800 bg-[#0F1624]/75 p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -450,7 +450,7 @@ export default function ProjectMembersPage() {
                         {person.email}
                       </span>
                       {isYou && (
-                        <span className="rounded-md bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                        <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                           You
                         </span>
                       )}
@@ -458,12 +458,12 @@ export default function ProjectMembersPage() {
                         className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
                           isOwner
                             ? "border border-amber-500/30 bg-amber-500/15 text-amber-300"
-                            : "border border-indigo-500/30 bg-indigo-500/15 text-indigo-300"
+                            : "border border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
                         }`}
                       >
                         {person.role || "MEMBER"}
                       </span>
-                      <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 text-[11px] text-slate-300">
+                      <span className="rounded-full border border-slate-700 bg-[#090D16] px-2.5 py-0.5 text-[11px] text-slate-300">
                         {assignedTasks.length}{" "}
                         {assignedTasks.length === 1 ? "task" : "tasks"}
                       </span>
@@ -483,7 +483,7 @@ export default function ProjectMembersPage() {
                           onChange={(e) =>
                             saveMemberRole(person.email, e.target.value)
                           }
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-indigo-500"
+                          className="rounded-xl border border-slate-700 bg-[#090D16] px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-500"
                         >
                           {ROLE_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -496,7 +496,7 @@ export default function ProjectMembersPage() {
                       <button
                         type="button"
                         onClick={() => handleAssignTaskToMember(person.email)}
-                        className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+                        className="rounded-xl border border-slate-700 bg-[#090D16] px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
                       >
                         Assign Task
                       </button>
@@ -524,7 +524,7 @@ export default function ProjectMembersPage() {
                           return (
                             <div
                               key={t._id || t.id || `mt-${tIdx}`}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2.5 text-xs"
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#090D16]/80 px-3.5 py-2.5 text-xs"
                             >
                               <div>
                                 <p className="font-semibold text-white">
@@ -541,7 +541,7 @@ export default function ProjectMembersPage() {
                                     ? "border border-rose-500/30 bg-rose-500/15 text-rose-300"
                                     : dueFormatted
                                     ? "border border-amber-500/30 bg-amber-500/10 text-amber-300"
-                                    : "border border-slate-800 bg-slate-900 text-slate-400"
+                                    : "border border-slate-800 bg-[#0F1624] text-slate-400"
                                 }`}
                               >
                                 {dueFormatted

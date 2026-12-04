@@ -190,11 +190,11 @@ export default function NotificationsAndDeadlinesPage() {
   return (
     <div
       style={{ width: "100%", maxWidth: "none", minHeight: "100vh" }}
-      className="app-full-shell bg-slate-950 text-slate-100"
+      className="app-full-shell bg-[#090D16] text-slate-100"
     >
       <header
         style={{ width: "100%", maxWidth: "none" }}
-        className="app-full-shell border-b border-slate-800/90 bg-slate-900/80 backdrop-blur"
+        className="app-full-shell border-b border-slate-800/90 bg-[#0F1624]/80 backdrop-blur"
       >
         <div
           style={{
@@ -275,7 +275,7 @@ export default function NotificationsAndDeadlinesPage() {
           <button
             type="button"
             onClick={loadData}
-            className="rounded-xl border border-slate-700/90 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+            className="rounded-xl border border-slate-700/90 bg-[#0F1624] px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
           >
             Refresh
           </button>
@@ -344,8 +344,8 @@ export default function NotificationsAndDeadlinesPage() {
               padding: "16px 20px",
             }}
           >
-            <span className="text-xs text-indigo-300/85">Unread Alerts</span>
-            <p className="mt-1 text-2xl font-bold text-indigo-300">
+            <span className="text-xs text-emerald-300/85">Unread Alerts</span>
+            <p className="mt-1 text-2xl font-bold text-emerald-300">
               {unreadCount}
             </p>
           </div>
@@ -425,7 +425,7 @@ export default function NotificationsAndDeadlinesPage() {
                       <div
                         key={task.taskId || `${task.projectId}-${task.title}`}
                         style={{ padding: "16px", borderRadius: "12px" }}
-                        className="border border-slate-800/90 bg-slate-950/90 text-xs transition hover:border-slate-700"
+                        className="border border-slate-800/90 bg-[#090D16]/90 text-xs transition hover:border-slate-700"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
@@ -433,10 +433,10 @@ export default function NotificationsAndDeadlinesPage() {
                               <h3 className="text-sm font-semibold text-white">
                                 {task.title}
                               </h3>
-                              <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300">
+                              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
                                 {task.projectTitle}
                               </span>
-                              <span className="rounded-md border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-300">
+                              <span className="rounded-md border border-slate-700/80 bg-[#0F1624] px-2 py-0.5 text-[11px] text-slate-300">
                                 {task.status}
                               </span>
                               <span
@@ -473,7 +473,7 @@ export default function NotificationsAndDeadlinesPage() {
                           </span>
                           <Link
                             href={`/dashboard/projects/${task.projectId}`}
-                            className="font-medium text-indigo-300 transition hover:text-indigo-200 hover:underline"
+                            className="font-medium text-emerald-300 transition hover:text-emerald-200 hover:underline"
                           >
                             Open Board →
                           </Link>
@@ -520,8 +520,8 @@ export default function NotificationsAndDeadlinesPage() {
                     onClick={() => setAlertFilter("all")}
                     className={`rounded-xl border px-3 py-1.5 font-medium transition ${
                       alertFilter === "all"
-                        ? "border-indigo-500 bg-indigo-600 text-white"
-                        : "border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
+                        ? "border-emerald-500 bg-emerald-600 text-white"
+                        : "border-slate-700 bg-[#090D16] text-slate-300 hover:text-white"
                     }`}
                   >
                     All ({notifications.length})
@@ -531,8 +531,8 @@ export default function NotificationsAndDeadlinesPage() {
                     onClick={() => setAlertFilter("unread")}
                     className={`rounded-xl border px-3 py-1.5 font-medium transition ${
                       alertFilter === "unread"
-                        ? "border-indigo-500 bg-indigo-600 text-white"
-                        : "border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
+                        ? "border-emerald-500 bg-emerald-600 text-white"
+                        : "border-slate-700 bg-[#090D16] text-slate-300 hover:text-white"
                     }`}
                   >
                     Unread ({unreadCount})
@@ -542,7 +542,7 @@ export default function NotificationsAndDeadlinesPage() {
                       type="button"
                       disabled={markingAll}
                       onClick={handleMarkAllRead}
-                      className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-medium text-indigo-300 transition hover:text-white disabled:opacity-50"
+                      className="rounded-xl border border-slate-700 bg-[#090D16] px-3 py-1.5 font-medium text-emerald-300 transition hover:text-white disabled:opacity-50"
                     >
                       Mark all read
                     </button>
@@ -568,8 +568,8 @@ export default function NotificationsAndDeadlinesPage() {
                       style={{ padding: "16px", borderRadius: "12px" }}
                       className={`border text-xs transition ${
                         item.read
-                          ? "border-slate-800/90 bg-slate-950/85 text-slate-300 hover:border-slate-700"
-                          : "border-indigo-500/40 bg-indigo-500/10 text-white"
+                          ? "border-slate-800/90 bg-[#090D16]/85 text-slate-300 hover:border-slate-700"
+                          : "border-emerald-500/40 bg-emerald-500/10 text-white"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -580,7 +580,7 @@ export default function NotificationsAndDeadlinesPage() {
                           <button
                             type="button"
                             onClick={() => handleMarkRead(item._id)}
-                            className="shrink-0 rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-1 text-[11px] font-medium text-indigo-200 transition hover:bg-indigo-600 hover:text-white"
+                            className="shrink-0 rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-1 text-[11px] font-medium text-emerald-200 transition hover:bg-emerald-600 hover:text-white"
                           >
                             Mark read
                           </button>
@@ -590,7 +590,7 @@ export default function NotificationsAndDeadlinesPage() {
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                         <div className="flex items-center gap-2">
                           {item.projectTitle && (
-                            <span className="rounded-md bg-slate-900 px-2 py-0.5 font-medium text-indigo-300">
+                            <span className="rounded-md bg-[#0F1624] px-2 py-0.5 font-medium text-emerald-300">
                               {item.projectTitle}
                             </span>
                           )}
@@ -609,7 +609,7 @@ export default function NotificationsAndDeadlinesPage() {
                         {item.projectId && (
                           <Link
                             href={`/dashboard/projects/${item.projectId}`}
-                            className="font-medium text-indigo-300 transition hover:text-indigo-200 hover:underline"
+                            className="font-medium text-emerald-300 transition hover:text-emerald-200 hover:underline"
                           >
                             View project →
                           </Link>

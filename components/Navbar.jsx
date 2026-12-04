@@ -6,8 +6,8 @@ export default function Navbar() {
   const { status } = useSession();
 
   return (
-    <nav className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm">
-      <Link href="/" className="text-2xl font-bold text-blue-600 tracking-tighter">
+    <nav className="bg-white border-b border-stone-200 px-6 py-4 flex justify-between items-center shadow-sm">
+      <Link href="/" className="text-2xl font-bold text-emerald-600 tracking-tighter">
         ProjectFlow
       </Link>
       <div className="flex gap-4">
@@ -28,7 +28,7 @@ export default function Navbar() {
             <Link href="/auth/login" className="text-gray-600 hover:text-black font-medium px-3 py-2">
               Login
             </Link>
-            <Link href="/auth/register" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+            <Link href="/auth/register" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
               Get Started
             </Link>
           </>

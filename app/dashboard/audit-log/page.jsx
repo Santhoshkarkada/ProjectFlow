@@ -107,11 +107,11 @@ function AuditLogContent() {
   return (
     <div
       style={{ width: "100%", maxWidth: "none", minHeight: "100vh" }}
-      className="app-full-shell dashboard-page bg-slate-950 text-slate-100"
+      className="app-full-shell dashboard-page bg-[#090D16] text-slate-100"
     >
       <header
         style={{ width: "100%", maxWidth: "none" }}
-        className="app-full-shell border-b border-slate-800/90 bg-slate-900/80 backdrop-blur"
+        className="app-full-shell border-b border-slate-800/90 bg-[#0F1624]/80 backdrop-blur"
       >
         <div
           style={{
@@ -155,7 +155,7 @@ function AuditLogContent() {
               href="/dashboard/audit-log"
               className={`text-sm transition ${
                 !isProjectScope
-                  ? "font-semibold text-indigo-300"
+                  ? "font-semibold text-emerald-300"
                   : "text-slate-300 hover:text-white"
               }`}
             >
@@ -199,21 +199,21 @@ function AuditLogContent() {
             <button
               type="button"
               onClick={loadLogs}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+              className="rounded-xl border border-slate-700 bg-[#0F1624] px-3.5 py-2 font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
             >
               Refresh
             </button>
             {isProjectScope ? (
               <Link
                 href="/dashboard/audit-log"
-                className="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 font-medium text-indigo-200 transition hover:bg-indigo-500/25 hover:text-white"
+                className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 font-medium text-emerald-200 transition hover:bg-emerald-500/25 hover:text-white"
               >
                 View Account Audit Log
               </Link>
             ) : (
               <Link
                 href="/dashboard/projects"
-                className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white transition hover:bg-indigo-500"
+                className="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white transition hover:bg-emerald-500"
               >
                 All Projects
               </Link>
@@ -230,7 +230,7 @@ function AuditLogContent() {
         {loading ? (
           <p className="mt-8 text-sm text-slate-400">Loading audit logs...</p>
         ) : logs.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-8 text-center text-xs text-slate-400">
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-[#0F1624]/50 p-8 text-center text-xs text-slate-400">
             {isProjectScope
               ? "No audit events recorded for this specific project yet."
               : "No account audit events found yet."}
@@ -245,25 +245,25 @@ function AuditLogContent() {
               return (
                 <div
                   key={entry._id || entry.id || `log-${idx}`}
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 px-4 py-3.5 text-xs"
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0F1624]/80 px-4 py-3.5 text-xs"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-300">
+                      <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-300">
                         {entry.action || "ACTIVITY"}
                       </span>
                       <span className="font-semibold text-white">
                         {entry.taskTitle || "Task update"}
                       </span>
                       {currentAssignee && (
-                        <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] text-slate-300">
+                        <span className="rounded-md border border-slate-700 bg-[#090D16] px-2 py-0.5 text-[10px] text-slate-300">
                           Assigned: {currentAssignee}
                         </span>
                       )}
                     </div>
 
                     {details.length > 0 && (
-                      <p className="text-xs font-medium text-indigo-200/90">
+                      <p className="text-xs font-medium text-emerald-200/90">
                         {details.join(" • ")}
                       </p>
                     )}
@@ -298,7 +298,7 @@ export default function AuditLogPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-950 p-8 text-sm text-slate-400">
+        <div className="min-h-screen bg-[#090D16] p-8 text-sm text-slate-400">
           Loading audit log...
         </div>
       }

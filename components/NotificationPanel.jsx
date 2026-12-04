@@ -30,12 +30,12 @@ export default function NotificationPanel() {
       <div className="flex items-center gap-2">
         <Link
           href="/dashboard/notifications"
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-[#0F1624] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
         >
           <span>🔔</span>
           <span>Deadlines & Alerts</span>
           {unreadCount > 0 && (
-            <span className="rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
               {unreadCount}
             </span>
           )}
@@ -45,7 +45,7 @@ export default function NotificationPanel() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle quick alerts preview"
-          className="rounded-xl border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs text-slate-400 transition hover:border-slate-700 hover:text-white"
+          className="rounded-xl border border-slate-800 bg-[#0F1624]/80 px-2.5 py-1.5 text-xs text-slate-400 transition hover:border-slate-700 hover:text-white"
         >
           {open ? "▲" : "▼"}
         </button>
@@ -54,7 +54,7 @@ export default function NotificationPanel() {
       {open && (
         <div
           style={{ width: "320px", borderRadius: "16px" }}
-          className="fixed right-4 top-16 z-50 border border-slate-700 bg-slate-900 p-4 shadow-2xl sm:absolute sm:right-0 sm:top-11"
+          className="fixed right-4 top-16 z-50 border border-slate-700 bg-[#0F1624] p-4 shadow-2xl sm:absolute sm:right-0 sm:top-11"
         >
           <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
             <div>
@@ -68,7 +68,7 @@ export default function NotificationPanel() {
             <Link
               href="/dashboard/notifications"
               onClick={() => setOpen(false)}
-              className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-indigo-500"
+              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-500"
             >
               Full Page →
             </Link>
@@ -84,13 +84,13 @@ export default function NotificationPanel() {
               recentItems.map((item) => (
                 <div
                   key={item._id}
-                  className="rounded-xl border border-slate-800 bg-slate-950/90 px-3 py-2 text-xs"
+                  className="rounded-xl border border-slate-800 bg-[#090D16]/90 px-3 py-2 text-xs"
                 >
                   <p className="line-clamp-2 font-medium text-slate-100">
                     {item.message}
                   </p>
                   {item.projectTitle && (
-                    <p className="mt-0.5 text-[10px] text-indigo-300">
+                    <p className="mt-0.5 text-[10px] text-emerald-300">
                       {item.projectTitle}
                     </p>
                   )}

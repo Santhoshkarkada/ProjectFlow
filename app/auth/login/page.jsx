@@ -87,9 +87,9 @@ export default function LoginPage() {
       >
         {/* Brand mark & header */}
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-400/30 bg-gradient-to-br from-blue-500/20 to-indigo-600/25 shadow-inner">
+          <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/20 to-emerald-600/25 shadow-inner">
             <svg
-              className="h-5 w-5 text-blue-400"
+              className="h-5 w-5 text-emerald-400"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -103,7 +103,7 @@ export default function LoginPage() {
             </svg>
           </div>
 
-          <span className="mb-1.5 inline-flex items-center rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-300">
+          <span className="mb-1.5 inline-flex items-center rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
             ProjectFlow Workspace
           </span>
 
@@ -148,7 +148,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="hello@example.com"
                 style={{ paddingLeft: "38px" }}
-                className="w-full rounded-xl border border-slate-800 bg-slate-950/90 py-2.5 pr-3.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                className="w-full rounded-xl border border-slate-800 bg-[#090D16]/90 py-2.5 pr-3.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
           </div>
@@ -185,7 +185,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 style={{ paddingLeft: "38px", paddingRight: "52px" }}
-                className="w-full rounded-xl border border-slate-800 bg-slate-950/90 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                className="w-full rounded-xl border border-slate-800 bg-[#090D16]/90 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
               <button
                 type="button"
@@ -222,7 +222,7 @@ export default function LoginPage() {
             Don&apos;t have an account?{" "}
             <Link
               href="/auth/register"
-              className="font-semibold text-blue-400 transition hover:text-blue-300 hover:underline"
+              className="font-semibold text-emerald-400 transition hover:text-emerald-300 hover:underline"
             >
               Create one now
             </Link>

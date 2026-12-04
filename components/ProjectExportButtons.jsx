@@ -39,14 +39,14 @@ export default function ProjectExportButtons({ project, tasks = [] }) {
       <button
         type="button"
         onClick={handleExportCsv}
-        className="rounded-xl border border-slate-700/90 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+        className="rounded-xl border border-slate-700/90 bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
       >
         Export CSV
       </button>
       <button
         type="button"
         onClick={handleExportIcs}
-        className="rounded-xl border border-slate-700/90 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+        className="rounded-xl border border-slate-700/90 bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
       >
         Export .ics
       </button>

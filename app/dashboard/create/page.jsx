@@ -75,14 +75,14 @@ export default function CreateProject() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-50 dark:bg-[#0B1120] font-sans py-12">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-50 dark:bg-[#090D16] font-sans py-12">
       
       {/* Background Glows */}
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-indigo-500/20 dark:bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-emerald-500/20 dark:bg-emerald-600/20 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-500/10 dark:bg-purple-600/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* The Glassmorphism Card */}
-      <div className="z-10 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-2xl rounded-3xl p-8 md:p-10 w-full max-w-2xl border border-slate-200 dark:border-slate-800 m-4">
+      <div className="z-10 bg-white/80 dark:bg-[#0F1624]/80 backdrop-blur-xl shadow-2xl rounded-3xl p-8 md:p-10 w-full max-w-2xl border border-slate-200 dark:border-slate-800 m-4">
         
         <div className="text-center mb-8">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
@@ -103,7 +103,7 @@ export default function CreateProject() {
                 value={title}
                 type="text"
                 placeholder="e.g. NextJS E-commerce Platform"
-                className="w-full text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400"
+                className="w-full text-slate-900 dark:text-white bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all placeholder-slate-400"
               />
             </div>
 
@@ -113,7 +113,7 @@ export default function CreateProject() {
                 onChange={(e) => setDescription(e.target.value)}
                 value={description}
                 placeholder="Briefly describe what this project is about..."
-                className="w-full text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 h-28 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400"
+                className="w-full text-slate-900 dark:text-white bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 h-28 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all placeholder-slate-400"
               />
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function CreateProject() {
               <button 
                 type="button" 
                 onClick={addStep}
-                className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 text-sm font-bold bg-indigo-50 dark:bg-indigo-900/20 px-3 py-1.5 rounded-lg transition-colors"
+                className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 text-sm font-bold bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1.5 rounded-lg transition-colors"
               >
                 + Add Phase
               </button>
@@ -144,7 +144,7 @@ export default function CreateProject() {
                     type="text"
                     value={step}
                     onChange={(e) => handleStepChange(index, e.target.value)}
-                    className="flex-grow text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                    className="flex-grow text-slate-900 dark:text-white bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
                   />
                   <button
                     type="button"
@@ -163,7 +163,7 @@ export default function CreateProject() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 rounded-xl transition-all shadow-md hover:shadow-indigo-500/25 active:translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center"
+            className="mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl transition-all shadow-md hover:shadow-emerald-500/25 active:translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center"
           >
             {loading ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

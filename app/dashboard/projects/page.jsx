@@ -122,11 +122,11 @@ export default function ProjectsListPage() {
   return (
     <div
       style={{ width: "100%", maxWidth: "none", minHeight: "100vh" }}
-      className="app-full-shell dashboard-page bg-slate-950 text-slate-100"
+      className="app-full-shell dashboard-page bg-[#090D16] text-slate-100"
     >
       <header
         style={{ width: "100%", maxWidth: "none" }}
-        className="app-full-shell border-b border-slate-800/90 bg-slate-900/80 backdrop-blur"
+        className="app-full-shell border-b border-slate-800/90 bg-[#0F1624]/80 backdrop-blur"
       >
         <div
           style={{
@@ -156,7 +156,7 @@ export default function ProjectsListPage() {
             </Link>
             <Link
               href="/dashboard/projects"
-              className="text-sm font-semibold text-indigo-300"
+              className="text-sm font-semibold text-emerald-300"
             >
               Projects
             </Link>
@@ -198,14 +198,14 @@ export default function ProjectsListPage() {
             <button
               type="button"
               onClick={loadProjects}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+              className="rounded-xl border border-slate-700 bg-[#0F1624] px-3.5 py-2 font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
             >
               Refresh
             </button>
             <button
               type="button"
               onClick={() => setShowCreateForm((v) => !v)}
-              className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white transition hover:bg-indigo-500"
+              className="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white transition hover:bg-emerald-500"
             >
               + Create Project
             </button>
@@ -215,7 +215,7 @@ export default function ProjectsListPage() {
         {showCreateForm && (
           <form
             onSubmit={handleCreateProject}
-            className="mt-5 rounded-2xl border border-slate-800 bg-slate-900/90 p-5"
+            className="mt-5 rounded-2xl border border-slate-800 bg-[#0F1624]/90 p-5"
           >
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <input
@@ -223,7 +223,7 @@ export default function ProjectsListPage() {
                 placeholder="Project title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white outline-none focus:border-indigo-500"
+                className="rounded-xl border border-slate-700 bg-[#090D16] px-3.5 py-2.5 text-xs text-white outline-none focus:border-emerald-500"
                 required
               />
               <input
@@ -231,21 +231,21 @@ export default function ProjectsListPage() {
                 placeholder="Short description (optional)"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white outline-none focus:border-indigo-500"
+                className="rounded-xl border border-slate-700 bg-[#090D16] px-3.5 py-2.5 text-xs text-white outline-none focus:border-emerald-500"
               />
             </div>
             <div className="mt-3 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowCreateForm(false)}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-slate-300"
+                className="rounded-xl border border-slate-700 bg-[#090D16] px-3.5 py-2 text-xs text-slate-300"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={creating}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-60"
+                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
               >
                 {creating ? "Creating..." : "Create"}
               </button>
@@ -262,7 +262,7 @@ export default function ProjectsListPage() {
         {loading ? (
           <p className="mt-8 text-sm text-slate-400">Loading projects...</p>
         ) : projects.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-8 text-center text-xs text-slate-400">
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-[#0F1624]/50 p-8 text-center text-xs text-slate-400">
             No projects found yet.
           </div>
         ) : (
@@ -274,7 +274,7 @@ export default function ProjectsListPage() {
               return (
                 <div
                   key={pid}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-5"
+                  className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F1624]/80 p-5"
                 >
                   <div>
                     <h2 className="text-base font-bold text-white">
@@ -286,7 +286,7 @@ export default function ProjectsListPage() {
                       </p>
                     )}
                     <div className="mt-3">
-                      <span className="rounded-md border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300">
+                      <span className="rounded-md border border-slate-800 bg-[#090D16] px-2.5 py-1 text-[11px] text-slate-300">
                         {memberCount} {memberCount === 1 ? "member" : "members"}
                       </span>
                     </div>
@@ -295,13 +295,13 @@ export default function ProjectsListPage() {
                   <div className="mt-5 flex items-center gap-2.5 border-t border-slate-800/80 pt-4 text-xs">
                     <Link
                       href={`/dashboard/projects/${encodeURIComponent(pid)}`}
-                      className="rounded-xl bg-indigo-600 px-3.5 py-2 font-semibold text-white transition hover:bg-indigo-500"
+                      className="rounded-xl bg-emerald-600 px-3.5 py-2 font-semibold text-white transition hover:bg-emerald-500"
                     >
                       Open Board
                     </Link>
                     <Link
                       href={`/dashboard/projects/${encodeURIComponent(pid)}/members`}
-                      className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+                      className="rounded-xl border border-slate-700 bg-[#090D16] px-3.5 py-2 font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
                     >
                       Members
                     </Link>

@@ -161,11 +161,11 @@ function CompactCalendarPicker({
         }}
         className={`flex min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition focus:outline-none ${
           activePopover === "date"
-            ? "border-indigo-500 bg-slate-950 text-white ring-1 ring-indigo-500/30"
-            : "border-slate-700/90 bg-slate-950 text-white hover:border-slate-600"
+            ? "border-emerald-500 bg-[#090D16] text-white ring-1 ring-emerald-500/30"
+            : "border-slate-700/90 bg-[#090D16] text-white hover:border-slate-600"
         }`}
       >
-        <span className="shrink-0 text-xs text-indigo-400">📅</span>
+        <span className="shrink-0 text-xs text-emerald-400">📅</span>
         <span className="truncate font-medium">
           {deadlineDate ? formatShortDateKey(deadlineDate) : "Pick deadline"}
         </span>
@@ -178,8 +178,8 @@ function CompactCalendarPicker({
         }
         className={`flex w-24 shrink-0 items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-xs transition focus:outline-none ${
           activePopover === "time"
-            ? "border-indigo-500 bg-slate-950 text-white ring-1 ring-indigo-500/30"
-            : "border-slate-700/90 bg-slate-950 text-white hover:border-slate-600"
+            ? "border-emerald-500 bg-[#090D16] text-white ring-1 ring-emerald-500/30"
+            : "border-slate-700/90 bg-[#090D16] text-white hover:border-slate-600"
         }`}
       >
         <span className="font-medium tabular-nums">
@@ -191,7 +191,7 @@ function CompactCalendarPicker({
       {activePopover === "date" && (
         <div
           style={{ width: "280px", borderRadius: "16px" }}
-          className="absolute left-0 top-12 z-40 border border-slate-700 bg-slate-900 p-4 shadow-2xl"
+          className="absolute left-0 top-12 z-40 border border-slate-700 bg-[#0F1624] p-4 shadow-2xl"
         >
           <div
             style={{
@@ -201,7 +201,7 @@ function CompactCalendarPicker({
               gap: "8px",
               borderRadius: "12px",
             }}
-            className="mb-3 border border-slate-800 bg-slate-950 px-3 py-2"
+            className="mb-3 border border-slate-800 bg-[#090D16] px-3 py-2"
           >
             <label
               htmlFor="days-from-today"
@@ -231,7 +231,7 @@ function CompactCalendarPicker({
                 }
               }}
               style={{ width: "80px", borderRadius: "10px" }}
-              className="border border-slate-700 bg-slate-900 px-2 py-1 text-right text-xs font-semibold text-indigo-300 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="border border-slate-700 bg-[#0F1624] px-2 py-1 text-right text-xs font-semibold text-emerald-300 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -246,7 +246,7 @@ function CompactCalendarPicker({
                 setActivePopover(null);
               }}
               style={{ flex: 1, borderRadius: "10px" }}
-              className="border border-indigo-500/30 bg-indigo-500/15 px-2 py-1.5 font-medium text-indigo-200 transition hover:bg-indigo-500/25"
+              className="border border-emerald-500/30 bg-emerald-500/15 px-2 py-1.5 font-medium text-emerald-200 transition hover:bg-emerald-500/25"
             >
               Today
             </button>
@@ -287,7 +287,7 @@ function CompactCalendarPicker({
               onClick={prevMonth}
               aria-label="Previous month"
               style={{ width: "28px", height: "28px", borderRadius: "10px" }}
-              className="flex items-center justify-center border border-slate-800 bg-slate-950 text-xs text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+              className="flex items-center justify-center border border-slate-800 bg-[#090D16] text-xs text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
             >
               &lt;
             </button>
@@ -299,7 +299,7 @@ function CompactCalendarPicker({
               onClick={nextMonth}
               aria-label="Next month"
               style={{ width: "28px", height: "28px", borderRadius: "10px" }}
-              className="flex items-center justify-center border border-slate-800 bg-slate-950 text-xs text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+              className="flex items-center justify-center border border-slate-800 bg-[#090D16] text-xs text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
             >
               &gt;
             </button>
@@ -354,9 +354,9 @@ function CompactCalendarPicker({
                   style={{ height: "28px", borderRadius: "10px" }}
                   className={`flex w-full items-center justify-center text-xs font-medium tabular-nums transition ${
                     isSelected
-                      ? "bg-indigo-600 font-semibold text-white"
+                      ? "bg-emerald-600 font-semibold text-white"
                       : isToday
-                      ? "border border-indigo-400/60 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25"
+                      ? "border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
                       : "text-slate-200 hover:bg-slate-800 hover:text-white"
                   }`}
                 >
@@ -382,7 +382,7 @@ function CompactCalendarPicker({
                 setActivePopover(null);
               }}
               style={{ borderRadius: "10px" }}
-              className="border border-slate-700/80 bg-slate-950 px-3 py-1.5 font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white"
+              className="border border-slate-700/80 bg-[#090D16] px-3 py-1.5 font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white"
             >
               Clear
             </button>
@@ -390,7 +390,7 @@ function CompactCalendarPicker({
               type="button"
               onClick={() => setActivePopover(null)}
               style={{ borderRadius: "10px" }}
-              className="bg-indigo-600 px-3.5 py-1.5 font-medium text-white transition hover:bg-indigo-500"
+              className="bg-emerald-600 px-3.5 py-1.5 font-medium text-white transition hover:bg-emerald-500"
             >
               Done
             </button>
@@ -405,7 +405,7 @@ function CompactCalendarPicker({
             borderRadius: "16px",
             colorScheme: "dark",
           }}
-          className="absolute right-0 top-12 z-40 border border-slate-700 bg-slate-900 p-4 shadow-2xl"
+          className="absolute right-0 top-12 z-40 border border-slate-700 bg-[#0F1624] p-4 shadow-2xl"
         >
           <div
             style={{
@@ -419,7 +419,7 @@ function CompactCalendarPicker({
             <span className="text-xs font-semibold text-white">Time</span>
             <span
               style={{ borderRadius: "10px" }}
-              className="border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-indigo-300"
+              className="border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-emerald-300"
             >
               {selectedHour}:{selectedMinute}
             </span>
@@ -437,8 +437,8 @@ function CompactCalendarPicker({
                 style={{ flex: 1, borderRadius: "10px" }}
                 className={`border px-2 py-1.5 text-center font-medium tabular-nums transition ${
                   deadlineTime === qt
-                    ? "border-indigo-500 bg-indigo-600 text-white"
-                    : "border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700 hover:bg-slate-800"
+                    ? "border-emerald-500 bg-emerald-600 text-white"
+                    : "border-slate-800 bg-[#090D16] text-slate-300 hover:border-slate-700 hover:bg-slate-800"
                 }`}
               >
                 {qt}
@@ -454,7 +454,7 @@ function CompactCalendarPicker({
                 overflowY: "auto",
                 borderRadius: "12px",
               }}
-              className="space-y-1 border border-slate-800 bg-slate-950 p-1.5"
+              className="space-y-1 border border-slate-800 bg-[#090D16] p-1.5"
             >
               {HOURS.map((hr) => (
                 <button
@@ -464,7 +464,7 @@ function CompactCalendarPicker({
                   style={{ borderRadius: "10px" }}
                   className={`block w-full py-1 text-center text-xs font-medium tabular-nums transition ${
                     selectedHour === hr
-                      ? "bg-indigo-600 font-semibold text-white"
+                      ? "bg-emerald-600 font-semibold text-white"
                       : "text-slate-300 hover:bg-slate-800 hover:text-white"
                   }`}
                 >
@@ -480,7 +480,7 @@ function CompactCalendarPicker({
                 overflowY: "auto",
                 borderRadius: "12px",
               }}
-              className="space-y-1 border border-slate-800 bg-slate-950 p-1.5"
+              className="space-y-1 border border-slate-800 bg-[#090D16] p-1.5"
             >
               {MINUTES.map((min) => (
                 <button
@@ -490,7 +490,7 @@ function CompactCalendarPicker({
                   style={{ borderRadius: "10px" }}
                   className={`block w-full py-1 text-center text-xs font-medium tabular-nums transition ${
                     selectedMinute === min
-                      ? "bg-indigo-600 font-semibold text-white"
+                      ? "bg-emerald-600 font-semibold text-white"
                       : "text-slate-300 hover:bg-slate-800 hover:text-white"
                   }`}
                 >
@@ -512,7 +512,7 @@ function CompactCalendarPicker({
               type="button"
               onClick={() => setDeadlineTime("18:00")}
               style={{ borderRadius: "10px" }}
-              className="border border-slate-700/80 bg-slate-950 px-3 py-1.5 font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white"
+              className="border border-slate-700/80 bg-[#090D16] px-3 py-1.5 font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white"
             >
               Reset
             </button>
@@ -520,7 +520,7 @@ function CompactCalendarPicker({
               type="button"
               onClick={() => setActivePopover(null)}
               style={{ borderRadius: "10px" }}
-              className="bg-indigo-600 px-3.5 py-1.5 font-medium text-white transition hover:bg-indigo-500"
+              className="bg-emerald-600 px-3.5 py-1.5 font-medium text-white transition hover:bg-emerald-500"
             >
               Done
             </button>
@@ -692,8 +692,8 @@ export default function AssignTaskPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/80 px-6 py-4">
+    <div className="min-h-screen bg-[#090D16] text-slate-100">
+      <header className="border-b border-slate-800 bg-[#0F1624]/80 px-6 py-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="text-lg font-bold text-white">
@@ -735,7 +735,7 @@ export default function AssignTaskPage() {
               </div>
               <Link
                 href={`/dashboard/projects/${projectId}`}
-                className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:text-white"
+                className="rounded-xl border border-slate-700 bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 hover:text-white"
               >
                 Cancel
               </Link>
@@ -749,7 +749,7 @@ export default function AssignTaskPage() {
 
             <form
               onSubmit={handleSubmit}
-              className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5"
+              className="space-y-4 rounded-2xl border border-slate-800 bg-[#0F1624] p-5"
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
@@ -762,7 +762,7 @@ export default function AssignTaskPage() {
                     placeholder="Enter task title..."
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
 
@@ -773,7 +773,7 @@ export default function AssignTaskPage() {
                   <select
                     value={assignedTo}
                     onChange={(e) => setAssignedTo(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
                   >
                     <option value="">Unassigned</option>
                     {assignableMembers.map((m) => (
@@ -803,7 +803,7 @@ export default function AssignTaskPage() {
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
                   >
                     <option value="Low">Low Priority</option>
                     <option value="Medium">Medium Priority</option>
@@ -818,7 +818,7 @@ export default function AssignTaskPage() {
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
                   >
                     {columns.map((col) => (
                       <option key={col} value={col}>
@@ -838,11 +838,11 @@ export default function AssignTaskPage() {
                   placeholder="Optional details or instructions..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+              <div className="rounded-xl border border-slate-800 bg-[#090D16]/70 p-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-slate-300">
                     Checklist items:
@@ -858,12 +858,12 @@ export default function AssignTaskPage() {
                         addDraftSubtask();
                       }
                     }}
-                    className="w-56 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                    className="w-56 rounded-lg border border-slate-700 bg-[#0F1624] px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={addDraftSubtask}
-                    className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-indigo-500 hover:text-white"
+                    className="rounded-lg border border-slate-700 bg-[#0F1624] px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500 hover:text-white"
                   >
                     + Step
                   </button>
@@ -874,7 +874,7 @@ export default function AssignTaskPage() {
                     {draftSubtasks.map((st, idx) => (
                       <span
                         key={`${st.title}-${idx}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0F1624] px-2.5 py-1 text-[11px] text-slate-200"
                       >
                         {st.title}
                         <button
@@ -894,7 +894,7 @@ export default function AssignTaskPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#090D16]/90 px-3.5 py-2.5 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-slate-300">
                     Email reminders:
@@ -908,8 +908,8 @@ export default function AssignTaskPage() {
                         onClick={() => toggleReminderPreset(day)}
                         className={`rounded-xl border px-3 py-1 text-xs font-medium transition ${
                           active
-                            ? "border-indigo-500 bg-indigo-600 text-white"
-                            : "border-slate-700/80 bg-slate-900 text-slate-300 hover:border-slate-600 hover:text-white"
+                            ? "border-emerald-500 bg-emerald-600 text-white"
+                            : "border-slate-700/80 bg-[#0F1624] text-slate-300 hover:border-slate-600 hover:text-white"
                         }`}
                       >
                         {day}d before
@@ -927,7 +927,7 @@ export default function AssignTaskPage() {
                             prev.filter((d) => d !== customDay)
                           )
                         }
-                        className="rounded-xl border border-indigo-500 bg-indigo-600/90 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-rose-600"
+                        className="rounded-xl border border-emerald-500 bg-emerald-600/90 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-rose-600"
                       >
                         {customDay}d before ×
                       </button>
@@ -948,12 +948,12 @@ export default function AssignTaskPage() {
                         addCustomReminderDay();
                       }
                     }}
-                    className="w-28 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                    className="w-28 rounded-xl border border-slate-700 bg-[#0F1624] px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={addCustomReminderDay}
-                    className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-200 hover:border-indigo-600 hover:text-white"
+                    className="rounded-xl border border-slate-700 bg-[#0F1624] px-3 py-1 text-xs font-medium text-slate-200 hover:border-emerald-600 hover:text-white"
                   >
                     + Add
                   </button>
@@ -963,14 +963,14 @@ export default function AssignTaskPage() {
               <div className="flex items-center justify-end gap-3 pt-2">
                 <Link
                   href={`/dashboard/projects/${projectId}`}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white"
+                  className="rounded-xl border border-slate-700 bg-[#090D16] px-4 py-2 text-xs font-medium text-slate-300 hover:text-white"
                 >
                   Cancel
                 </Link>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:opacity-50"
+                  className="rounded-xl bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-50"
                 >
                   {submitting ? "Assigning..." : "Assign Task"}
                 </button>

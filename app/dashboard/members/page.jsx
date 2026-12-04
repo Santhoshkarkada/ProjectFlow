@@ -55,11 +55,11 @@ export default function AccountMembersWorkloadPage() {
   return (
     <div
       style={{ width: "100%", maxWidth: "none", minHeight: "100vh" }}
-      className="app-full-shell dashboard-page bg-slate-950 text-slate-100"
+      className="app-full-shell dashboard-page bg-[#090D16] text-slate-100"
     >
       <header
         style={{ width: "100%", maxWidth: "none" }}
-        className="app-full-shell border-b border-slate-800/90 bg-slate-900/80 backdrop-blur"
+        className="app-full-shell border-b border-slate-800/90 bg-[#0F1624]/80 backdrop-blur"
       >
         <div
           style={{
@@ -95,7 +95,7 @@ export default function AccountMembersWorkloadPage() {
             </Link>
             <Link
               href="/dashboard/members"
-              className="text-sm font-semibold text-indigo-300"
+              className="text-sm font-semibold text-emerald-300"
             >
               All Members
             </Link>
@@ -130,7 +130,7 @@ export default function AccountMembersWorkloadPage() {
           <button
             type="button"
             onClick={loadAccountWorkload}
-            className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+            className="rounded-xl border border-slate-700 bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
           >
             Refresh
           </button>
@@ -147,7 +147,7 @@ export default function AccountMembersWorkloadPage() {
             Loading members and workload...
           </p>
         ) : people.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-8 text-center text-xs text-slate-400">
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-800 bg-[#0F1624]/50 p-8 text-center text-xs text-slate-400">
             No members found across your projects yet.
           </div>
         ) : (
@@ -163,7 +163,7 @@ export default function AccountMembersWorkloadPage() {
               return (
                 <div
                   key={person.email || person.id || `person-${idx}`}
-                  className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5"
+                  className="rounded-2xl border border-slate-800 bg-[#0F1624]/80 p-5"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -172,7 +172,7 @@ export default function AccountMembersWorkloadPage() {
                       </h2>
                       <p className="text-xs text-slate-400">{person.email}</p>
                     </div>
-                    <span className="rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-200">
+                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
                       {activeTasks.length} active
                     </span>
                   </div>
@@ -182,10 +182,10 @@ export default function AccountMembersWorkloadPage() {
                       {projectRoles.map((pr) => (
                         <span
                           key={pr.projectId || pr.projectTitle}
-                          className="rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 text-[10px] text-slate-300"
+                          className="rounded-md border border-slate-800 bg-[#090D16] px-2 py-0.5 text-[10px] text-slate-300"
                         >
                           {pr.projectTitle}{" "}
-                          <span className="font-semibold uppercase text-indigo-300">
+                          <span className="font-semibold uppercase text-emerald-300">
                             • {pr.role || "MEMBER"}
                           </span>
                         </span>
@@ -195,7 +195,7 @@ export default function AccountMembersWorkloadPage() {
 
                   <div className="mt-4 space-y-2">
                     {activeTasks.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-slate-800/90 bg-slate-950/50 px-3.5 py-4 text-xs text-slate-500">
+                      <div className="rounded-xl border border-dashed border-slate-800/90 bg-[#090D16]/50 px-3.5 py-4 text-xs text-slate-500">
                         No active tasks assigned
                       </div>
                     ) : (
@@ -204,7 +204,7 @@ export default function AccountMembersWorkloadPage() {
                         return (
                           <div
                             key={t.taskId || t.id || `task-${tIdx}`}
-                            className="rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-xs"
+                            className="rounded-xl border border-slate-800 bg-[#090D16]/70 px-3.5 py-2.5 text-xs"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-medium text-slate-100">

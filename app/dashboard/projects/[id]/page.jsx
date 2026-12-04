@@ -840,11 +840,11 @@ export default function ProjectBoardPage() {
   return (
     <div
       style={{ width: "100%", maxWidth: "none", minHeight: "100vh" }}
-      className="app-full-shell dashboard-page bg-slate-950 text-slate-100"
+      className="app-full-shell dashboard-page bg-[#090D16] text-slate-100"
     >
       <header
         style={{ width: "100%", maxWidth: "none" }}
-        className="app-full-shell border-b border-slate-800/90 bg-slate-900/80 backdrop-blur"
+        className="app-full-shell border-b border-slate-800/90 bg-[#0F1624]/80 backdrop-blur"
       >
         <div
           style={{
@@ -932,7 +932,7 @@ export default function ProjectBoardPage() {
             <div className="mt-2 h-1.5 w-64 max-w-full overflow-hidden rounded-full bg-slate-800">
               <div
                 style={{ width: `${stats.completionPct}%` }}
-                className="h-full bg-indigo-500 transition-all"
+                className="h-full bg-emerald-500 transition-all"
               />
             </div>
           </div>
@@ -941,19 +941,19 @@ export default function ProjectBoardPage() {
             <button
               type="button"
               onClick={loadBoard}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+              className="rounded-xl border border-slate-700 bg-[#0F1624] px-3.5 py-2 font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
             >
               Refresh
             </button>
             <Link
               href={`/dashboard/projects/${encodeURIComponent(projectId)}/members`}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+              className="rounded-xl border border-slate-700 bg-[#0F1624] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
             >
               Members ({members.length})
             </Link>
             <Link
               href={projectAuditHref}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+              className="rounded-xl border border-slate-700 bg-[#0F1624] px-3.5 py-2 font-medium text-slate-200 transition hover:border-emerald-500 hover:text-white"
             >
               Project Audit Log
             </Link>
@@ -965,7 +965,7 @@ export default function ProjectBoardPage() {
                   setShowAddMemberModal((prev) => !prev);
                   setShowAssignModal(false);
                 }}
-                className="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 font-medium text-indigo-200 transition hover:bg-indigo-500/25 hover:text-white"
+                className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 font-medium text-emerald-200 transition hover:bg-emerald-500/25 hover:text-white"
               >
                 {showAddMemberModal ? "Close Invite" : "+ Add Member"}
               </button>
@@ -976,7 +976,7 @@ export default function ProjectBoardPage() {
                 setShowAssignModal((prev) => !prev);
                 setShowAddMemberModal(false);
               }}
-              className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white transition hover:bg-indigo-500"
+              className="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white transition hover:bg-emerald-500"
             >
               {showAssignModal ? "Hide Form" : "+ Assign Task"}
             </button>
@@ -987,7 +987,7 @@ export default function ProjectBoardPage() {
           <form
             onSubmit={handleAddMember}
             style={{ marginTop: "20px" }}
-            className="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-5"
+            className="w-full rounded-2xl border border-slate-800 bg-[#0F1624]/90 p-5"
           >
             <div
               style={{
@@ -1006,7 +1006,7 @@ export default function ProjectBoardPage() {
                   value={memberEmail}
                   onChange={(e) => setMemberEmail(e.target.value)}
                   placeholder="teammate@example.com"
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-white"
                 />
               </div>
               <div>
@@ -1014,7 +1014,7 @@ export default function ProjectBoardPage() {
                 <select
                   value={memberRole}
                   onChange={(e) => setMemberRole(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-white"
                 >
                   <option value="MEMBER">Member</option>
                   <option value="CO_OWNER">Co-Owner</option>
@@ -1026,7 +1026,7 @@ export default function ProjectBoardPage() {
               <button
                 type="submit"
                 disabled={addingMember}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
               >
                 {addingMember ? "Adding..." : "Add to Project"}
               </button>
@@ -1038,7 +1038,7 @@ export default function ProjectBoardPage() {
           <form
             onSubmit={handleCreateTask}
             style={{ marginTop: "20px" }}
-            className="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-5"
+            className="w-full rounded-2xl border border-slate-800 bg-[#0F1624]/90 p-5"
           >
             <div
               style={{
@@ -1056,7 +1056,7 @@ export default function ProjectBoardPage() {
                   required
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-white"
                 />
               </div>
               <div>
@@ -1064,7 +1064,7 @@ export default function ProjectBoardPage() {
                 <select
                   value={newPhase}
                   onChange={(e) => setNewPhase(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-white"
                 >
                   {phases.map((p) => (
                     <option key={p} value={p}>
@@ -1078,7 +1078,7 @@ export default function ProjectBoardPage() {
                 <select
                   value={newPriority}
                   onChange={(e) => setNewPriority(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-white"
                 >
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
@@ -1092,7 +1092,7 @@ export default function ProjectBoardPage() {
                 <select
                   value={newAssignee}
                   onChange={(e) => setNewAssignee(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-white"
                 >
                   <option value="">Unassigned</option>
                   {assignableMembers.map((person) => (
@@ -1108,7 +1108,7 @@ export default function ProjectBoardPage() {
                   type="datetime-local"
                   value={newDeadline}
                   onChange={(e) => setNewDeadline(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-white"
                 />
               </div>
               <div>
@@ -1117,7 +1117,7 @@ export default function ProjectBoardPage() {
                   type="text"
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 text-xs text-white"
                 />
               </div>
             </div>
@@ -1125,7 +1125,7 @@ export default function ProjectBoardPage() {
               <button
                 type="submit"
                 disabled={savingTask}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
               >
                 {savingTask ? "Creating..." : "Create Task"}
               </button>
@@ -1188,7 +1188,7 @@ export default function ProjectBoardPage() {
           </div>
         </div>
 
-        <div className="mb-6 flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 text-xs">
+        <div className="mb-6 flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0F1624]/75 p-3.5 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             {[
               { id: "all", label: "All Tasks" },
@@ -1202,8 +1202,8 @@ export default function ProjectBoardPage() {
                 onClick={() => setFilterMode(tab.id)}
                 className={`rounded-xl border px-3 py-1.5 font-medium transition ${
                   filterMode === tab.id
-                    ? "border-indigo-500 bg-indigo-600 text-white"
-                    : "border-slate-700/80 bg-slate-950 text-slate-300 hover:text-white"
+                    ? "border-emerald-500 bg-emerald-600 text-white"
+                    : "border-slate-700/80 bg-[#090D16] text-slate-300 hover:text-white"
                 }`}
               >
                 {tab.label}
@@ -1213,7 +1213,7 @@ export default function ProjectBoardPage() {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-1.5 text-slate-200 outline-none"
+              className="rounded-xl border border-slate-700/80 bg-[#090D16] px-3 py-1.5 text-slate-200 outline-none"
             >
               <option value="all">All Priorities</option>
               <option value="High">High Priority</option>
@@ -1224,7 +1224,7 @@ export default function ProjectBoardPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-1.5 text-slate-200 outline-none"
+              className="rounded-xl border border-slate-700/80 bg-[#090D16] px-3 py-1.5 text-slate-200 outline-none"
             >
               <option value="newest">Sort: Newest</option>
               <option value="deadline">Sort: Deadline</option>
@@ -1233,7 +1233,7 @@ export default function ProjectBoardPage() {
             <button
               type="button"
               onClick={() => setCompactCards((prev) => !prev)}
-              className="rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-1.5 font-medium text-slate-300 transition hover:text-white"
+              className="rounded-xl border border-slate-700/80 bg-[#090D16] px-3 py-1.5 font-medium text-slate-300 transition hover:text-white"
             >
               {compactCards ? "Expanded Cards" : "Compact Cards"}
             </button>
@@ -1243,7 +1243,7 @@ export default function ProjectBoardPage() {
               className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition ${
                 filterMode === "COMPLETED"
                   ? "bg-emerald-600 text-white"
-                  : "border border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
+                  : "border border-slate-700 bg-[#090D16] text-slate-300 hover:text-white"
               }`}
             >
               Completed
@@ -1255,7 +1255,7 @@ export default function ProjectBoardPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search title, notes, or email..."
-            className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-1.5 text-slate-200 outline-none focus:border-indigo-500 sm:w-64"
+            className="w-full rounded-xl border border-slate-700/80 bg-[#090D16] px-3.5 py-1.5 text-slate-200 outline-none focus:border-emerald-500 sm:w-64"
           />
         </div>
 
@@ -1271,7 +1271,7 @@ export default function ProjectBoardPage() {
         {!loading && tasks.length === 0 && apiInfo && (
           <p
             style={{ marginBottom: "20px" }}
-            className="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2 text-[11px] text-slate-400"
+            className="rounded-xl border border-slate-800 bg-[#0F1624]/70 px-4 py-2 text-[11px] text-slate-400"
           >
             {apiInfo}
           </p>
@@ -1283,7 +1283,7 @@ export default function ProjectBoardPage() {
             <button
               type="button"
               onClick={loadBoard}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-200 hover:border-indigo-500"
+              className="rounded-lg border border-slate-700 bg-[#0F1624] px-3 py-1 text-xs text-slate-200 hover:border-emerald-500"
             >
               Retry
             </button>
@@ -1350,7 +1350,7 @@ export default function ProjectBoardPage() {
                               marginBottom:
                                 idx === phaseTasks.length - 1 ? "0px" : "14px",
                             }}
-                            className="border border-slate-800/90 bg-slate-950/95 text-xs transition hover:border-slate-700"
+                            className="border border-slate-800/90 bg-[#090D16]/95 text-xs transition hover:border-slate-700"
                           >
                             {isEditing ? (
                               <form
@@ -1362,14 +1362,14 @@ export default function ProjectBoardPage() {
                                   required
                                   value={editTitle}
                                   onChange={(e) => setEditTitle(e.target.value)}
-                                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white outline-none focus:border-indigo-500"
+                                  className="w-full rounded-lg border border-slate-700 bg-[#0F1624] px-3 py-1.5 text-xs text-white outline-none focus:border-emerald-500"
                                 />
                                 <input
                                   type="text"
                                   value={editNotes}
                                   onChange={(e) => setEditNotes(e.target.value)}
                                   placeholder="Notes..."
-                                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white outline-none focus:border-indigo-500"
+                                  className="w-full rounded-lg border border-slate-700 bg-[#0F1624] px-3 py-1.5 text-xs text-white outline-none focus:border-emerald-500"
                                 />
                                 <div className="flex flex-wrap gap-2">
                                   <select
@@ -1377,7 +1377,7 @@ export default function ProjectBoardPage() {
                                     onChange={(e) =>
                                       setEditPriority(e.target.value)
                                     }
-                                    className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                                    className="rounded-lg border border-slate-700 bg-[#0F1624] px-2.5 py-1.5 text-xs text-white"
                                   >
                                     <option value="Low">Low</option>
                                     <option value="Medium">Medium</option>
@@ -1389,7 +1389,7 @@ export default function ProjectBoardPage() {
                                       onChange={(e) =>
                                         setEditAssignee(e.target.value)
                                       }
-                                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                                      className="rounded-lg border border-slate-700 bg-[#0F1624] px-2.5 py-1.5 text-xs text-white"
                                     >
                                       <option value="">Unassigned</option>
                                       {assignableMembers.map((person) => (
@@ -1408,20 +1408,20 @@ export default function ProjectBoardPage() {
                                     onChange={(e) =>
                                       setEditDeadline(e.target.value)
                                     }
-                                    className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                                    className="rounded-lg border border-slate-700 bg-[#0F1624] px-2.5 py-1.5 text-xs text-white"
                                   />
                                 </div>
                                 <div className="flex justify-end gap-2 pt-1">
                                   <button
                                     type="button"
                                     onClick={() => setEditingTaskId(null)}
-                                    className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] text-slate-300 hover:text-white"
+                                    className="rounded-lg border border-slate-700 bg-[#0F1624] px-3 py-1 text-[11px] text-slate-300 hover:text-white"
                                   >
                                     Cancel
                                   </button>
                                   <button
                                     type="submit"
-                                    className="rounded-lg bg-indigo-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500"
+                                    className="rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500"
                                   >
                                     Save
                                   </button>
@@ -1446,7 +1446,7 @@ export default function ProjectBoardPage() {
                                         <button
                                           type="button"
                                           onClick={() => startEditingTask(task)}
-                                          className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-200 hover:border-indigo-500 hover:text-white"
+                                          className="rounded-md border border-slate-700 bg-[#0F1624] px-2 py-0.5 text-[10px] font-medium text-slate-200 hover:border-emerald-500 hover:text-white"
                                         >
                                           Edit
                                         </button>
@@ -1465,7 +1465,7 @@ export default function ProjectBoardPage() {
                                           className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold transition ${
                                             done
                                               ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30"
-                                              : "border border-slate-700 bg-slate-900 text-slate-200 hover:border-emerald-500 hover:text-emerald-300"
+                                              : "border border-slate-700 bg-[#0F1624] text-slate-200 hover:border-emerald-500 hover:text-emerald-300"
                                           }`}
                                         >
                                           {done
@@ -1485,7 +1485,7 @@ export default function ProjectBoardPage() {
 
                                 <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
                                   {assignee && (
-                                    <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-indigo-300">
+                                    <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
                                       Assignee: {assignee}
                                     </span>
                                   )}
@@ -1516,7 +1516,7 @@ export default function ProjectBoardPage() {
                                     isDetailsOpen ? null : tid,
                                   )
                                 }
-                                className="rounded-md border border-slate-800 bg-slate-900/90 px-2.5 py-1 font-medium text-slate-300 transition hover:border-indigo-500/50 hover:text-white"
+                                className="rounded-md border border-slate-800 bg-[#0F1624]/90 px-2.5 py-1 font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-white"
                               >
                                 ✓ Subtasks ({completedSubtasks}/
                                 {subtasks.length}) • 💬 Comments (
@@ -1529,14 +1529,14 @@ export default function ProjectBoardPage() {
                                     isDetailsOpen ? null : tid,
                                   )
                                 }
-                                className="text-indigo-300 hover:underline"
+                                className="text-emerald-300 hover:underline"
                               >
                                 {isDetailsOpen ? "Hide" : "Open"}
                               </button>
                             </div>
 
                             {isDetailsOpen && (
-                              <div className="mt-3 space-y-3 rounded-xl border border-slate-800/90 bg-slate-900/70 p-3">
+                              <div className="mt-3 space-y-3 rounded-xl border border-slate-800/90 bg-[#0F1624]/70 p-3">
                                 <div>
                                   <p className="text-[11px] font-semibold text-slate-200">
                                     Subtasks ({completedSubtasks}/
@@ -1555,7 +1555,7 @@ export default function ProjectBoardPage() {
                                           onChange={() =>
                                             handleToggleSubtask(task, sub.id)
                                           }
-                                          className="rounded border-slate-600 bg-slate-950 text-indigo-500"
+                                          className="rounded border-slate-600 bg-[#090D16] text-emerald-500"
                                         />
                                         <span
                                           className={
@@ -1586,11 +1586,11 @@ export default function ProjectBoardPage() {
                                           }))
                                         }
                                         placeholder="Add subtask..."
-                                        className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-white outline-none focus:border-indigo-500"
+                                        className="flex-1 rounded-lg border border-slate-700 bg-[#090D16] px-2.5 py-1 text-[11px] text-white outline-none focus:border-emerald-500"
                                       />
                                       <button
                                         type="submit"
-                                        className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-indigo-500"
+                                        className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-500"
                                       >
                                         Add
                                       </button>
@@ -1606,7 +1606,7 @@ export default function ProjectBoardPage() {
                                     {comments.map((cmt) => (
                                       <div
                                         key={cmt.id}
-                                        className="rounded-lg border border-slate-800 bg-slate-950/90 px-2.5 py-1.5 text-[11px]"
+                                        className="rounded-lg border border-slate-800 bg-[#090D16]/90 px-2.5 py-1.5 text-[11px]"
                                       >
                                         <p className="text-slate-200">
                                           {cmt.text}
@@ -1631,7 +1631,7 @@ export default function ProjectBoardPage() {
                                         }))
                                       }
                                       placeholder="Write a comment..."
-                                      className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-white outline-none focus:border-indigo-500"
+                                      className="flex-1 rounded-lg border border-slate-700 bg-[#090D16] px-2.5 py-1 text-[11px] text-white outline-none focus:border-emerald-500"
                                     />
                                     <button
                                       type="submit"
@@ -1655,7 +1655,7 @@ export default function ProjectBoardPage() {
                                     assignee: e.target.value,
                                   })
                                 }
-                                className="flex-1 rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-[11px] text-slate-200 outline-none disabled:opacity-60"
+                                className="flex-1 rounded-lg border border-slate-700/80 bg-[#0F1624] px-2.5 py-1.5 text-[11px] text-slate-200 outline-none disabled:opacity-60"
                               >
                                 <option value="">Unassigned</option>
                                 {assignableMembers.map((person) => (
@@ -1677,7 +1677,7 @@ export default function ProjectBoardPage() {
                                     stage: e.target.value,
                                   })
                                 }
-                                className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-[11px] text-slate-200 outline-none disabled:opacity-60"
+                                className="rounded-lg border border-slate-700/80 bg-[#0F1624] px-2.5 py-1.5 text-[11px] text-slate-200 outline-none disabled:opacity-60"
                               >
                                 {phases.map((p) => (
                                   <option key={p} value={p}>
